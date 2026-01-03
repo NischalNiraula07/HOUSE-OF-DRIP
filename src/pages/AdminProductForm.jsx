@@ -3,10 +3,12 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { productAPI } from '../services/api'
 import AdminSidebar from '../components/AdminSidebar'
 import RichTextEditor from '../components/RichTextEditor'
+import { useAlert } from '../hooks/useAlert'
 
 export default function AdminProductForm() {
   const navigate = useNavigate()
   const { id } = useParams()
+  const { showSuccess, showError } = useAlert()
   const [loading, setLoading] = useState(id ? true : false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
@@ -43,7 +45,7 @@ export default function AdminProductForm() {
         colors: product.colors || [],
       })
     } catch (err) {
-      setError('Failed to load product')
+      showError('Failed to load product')
       console.error(err)
     } finally {
       setLoading(false)
@@ -75,15 +77,16 @@ export default function AdminProductForm() {
       if (id) {
         // Update existing product
         await productAPI.update(id, formData)
-        alert('Product updated successfully')
+        showSuccess('✅ Product updated successfully!')
       } else {
         // Create new product
         await productAPI.create(formData)
-        alert('Product created successfully')
+        showSuccess('✅ Product created successfully!')
       }
       navigate('/admin/products')
     } catch (err) {
       setError(err.message || 'Failed to save product')
+      showError(err.message || 'Failed to save product')
       console.error(err)
     } finally {
       setSubmitting(false)

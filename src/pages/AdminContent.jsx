@@ -501,8 +501,6 @@ export default function AdminContent() {
               </button>
             </div>
           </div>
-
-          </div>
         </div>
       </div>
     </div>

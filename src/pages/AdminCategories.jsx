@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import { categoryAPI } from '../services/api'
+import { useAlert } from '../hooks/useAlert'
 
 export default function AdminCategories() {
+  const { showSuccess, showError } = useAlert()
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState(null)
-  const [toast, setToast] = useState(null)
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -16,11 +17,6 @@ export default function AdminCategories() {
     isActive: true
   })
 
-  const showToast = (message) => {
-    setToast(message)
-    setTimeout(() => setToast(null), 3000)
-  }
-
   // Fetch categories
   const fetchCategories = async () => {
     try {
@@ -28,7 +24,7 @@ export default function AdminCategories() {
       const response = await categoryAPI.getAll()
       setCategories(response.data || [])
     } catch (error) {
-      showToast('❌ Failed to load categories')
+      showError('Failed to load categories')
     } finally {
       setLoading(false)
     }
@@ -43,7 +39,7 @@ export default function AdminCategories() {
     e.preventDefault()
 
     if (!formData.name.trim()) {
-      showToast('⚠️ Category name is required')
+      showError('Category name is required')
       return
     }
 
@@ -51,11 +47,11 @@ export default function AdminCategories() {
       if (editingId) {
         // Update existing category
         await categoryAPI.update(editingId, formData)
-        showToast('✅ Category updated')
+        showSuccess('✅ Category updated')
       } else {
         // Create new category
         await categoryAPI.create(formData)
-        showToast('✅ Category created')
+        showSuccess('✅ Category created')
       }
 
       setFormData({ name: '', description: '', icon: '📦', image: '', order: 0, isActive: true })
@@ -63,7 +59,7 @@ export default function AdminCategories() {
       setShowForm(false)
       await fetchCategories()
     } catch (error) {
-      showToast(`❌ ${error.response?.data?.message || 'Operation failed'}`)
+      showError(error.response?.data?.message || 'Operation failed')
     }
   }
 
@@ -87,10 +83,10 @@ export default function AdminCategories() {
 
     try {
       await categoryAPI.delete(slug)
-      showToast('✅ Category deleted')
+      showSuccess('✅ Category deleted')
       await fetchCategories()
     } catch (error) {
-      showToast(`❌ ${error.response?.data?.message || 'Delete failed'}`)
+      showError(error.response?.data?.message || 'Delete failed')
     }
   }
 
@@ -103,12 +99,6 @@ export default function AdminCategories() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pt-24 pb-12">
-      {toast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[999] bg-black text-white px-6 py-3 rounded-full shadow-lg animate-fadeIn">
-          {toast}
-        </div>
-      )}
-
       <div className="max-w-6xl mx-auto px-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
