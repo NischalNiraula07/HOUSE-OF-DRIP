@@ -110,6 +110,17 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
+    isDraft: {
+      type: Boolean,
+      default: false,
+      index: true,
+      description: 'Whether product is in draft status (unpublished)'
+    },
+    publishedAt: {
+      type: Date,
+      default: null,
+      description: 'When product was published (null if still draft)'
+    },
     isDeleted: {
       type: Boolean,
       default: false,
@@ -174,6 +185,19 @@ productSchema.methods.getAvailableColorsForSize = function(size) {
       .filter(v => v.size === size && v.stock > 0 && v.isActive)
       .map(v => v.color)
   )];
+};
+
+// Helper method to publish a draft product
+productSchema.methods.publish = async function() {
+  this.isDraft = false;
+  this.publishedAt = new Date();
+  return this.save();
+};
+
+// Helper method to unpublish a product (revert to draft)
+productSchema.methods.unpublish = async function() {
+  this.isDraft = true;
+  return this.save();
 };
 
 module.exports = mongoose.model('Product', productSchema);

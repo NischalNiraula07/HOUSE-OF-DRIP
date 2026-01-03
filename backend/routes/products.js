@@ -102,6 +102,69 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Get all draft products (admin only) - BEFORE /:id route to prevent conflicts
+router.get('/drafts', async (req, res) => {
+  try {
+    const { page = 1, limit = 10, search } = req.query;
+    const pageNum = Math.max(1, parseInt(page));
+    const limitNum = Math.max(1, Math.min(100, parseInt(limit)));
+    const skip = (pageNum - 1) * limitNum;
+
+    let query = { isDraft: true, isDeleted: false };
+
+    // Search by name or description
+    if (search) {
+      query.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const totalDrafts = await Product.countDocuments(query);
+    const drafts = await Product.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum);
+
+    sendPaginatedSuccess(res, drafts, {
+      total: totalDrafts,
+      page: pageNum,
+      pages: Math.ceil(totalDrafts / limitNum),
+      limit: limitNum
+    }, 'Draft products retrieved successfully');
+  } catch (error) {
+    console.error('Draft products fetch error:', error);
+    sendError(res, 'Failed to fetch draft products.', 500, error);
+  }
+});
+
+// Save as draft (same endpoint as create but with isDraft flag) - BEFORE /:id route
+router.post('/save-draft', async (req, res) => {
+  try {
+    // Validation is optional for drafts (allow incomplete data)
+    const { name, price, category } = req.body;
+    
+    if (!name || !price || !category) {
+      return sendError(res, 'Product name, price, and category are required.', 400);
+    }
+
+    const product = new Product({
+      ...req.body,
+      isDraft: true
+    });
+
+    await product.save();
+    sendSuccess(res, product, 'Product saved as draft!');
+  } catch (error) {
+    console.error('Save draft error:', error);
+    if (error.name === 'ValidationError') {
+      const errors = Object.values(error.errors).map(e => e.message);
+      return sendValidationError(res, errors);
+    }
+    sendError(res, 'Failed to save product as draft.', 500, error);
+  }
+});
+
 // Mount variants sub-router BEFORE the '/:id' route to prevent route conflicts
 const variantsRouter = require('./variants');
 router.use('/:productId/variants', variantsRouter);
@@ -239,6 +302,58 @@ router.patch('/:id/restore', async (req, res) => {
   } catch (error) {
     console.error('Product restore error:', error);
     sendError(res, 'Failed to restore product.', 500, error);
+  }
+});
+
+// Publish a draft product
+router.post('/:id/publish', async (req, res) => {
+  try {
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
+    const product = await Product.findById(req.params.id);
+
+    if (!product) {
+      return sendError(res, 'Product not found.', 404);
+    }
+
+    if (!product.isDraft) {
+      return sendError(res, 'Product is already published.', 400);
+    }
+
+    await product.publish();
+
+    sendSuccess(res, product, 'Product published successfully!');
+  } catch (error) {
+    console.error('Product publish error:', error);
+    sendError(res, 'Failed to publish product.', 500, error);
+  }
+});
+
+// Unpublish a product (revert to draft)
+router.post('/:id/unpublish', async (req, res) => {
+  try {
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
+    const product = await Product.findById(req.params.id);
+
+    if (!product) {
+      return sendError(res, 'Product not found.', 404);
+    }
+
+    if (product.isDraft) {
+      return sendError(res, 'Product is already a draft.', 400);
+    }
+
+    await product.unpublish();
+
+    sendSuccess(res, product, 'Product reverted to draft!');
+  } catch (error) {
+    console.error('Product unpublish error:', error);
+    sendError(res, 'Failed to unpublish product.', 500, error);
   }
 });
 

@@ -93,6 +93,24 @@ export default function AdminProductForm() {
     }
   }
 
+  const handleSaveDraft = async (e) => {
+    e.preventDefault()
+    setError(null)
+    setSubmitting(true)
+
+    try {
+      await productAPI.saveDraft(formData)
+      showSuccess('✅ Product saved as draft!')
+      navigate('/admin/products')
+    } catch (err) {
+      setError(err.message || 'Failed to save draft')
+      showError(err.message || 'Failed to save draft')
+      console.error(err)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -307,6 +325,23 @@ export default function AdminProductForm() {
                   <span>{id ? '✅ Update Product' : '➕ Create Product'}</span>
                 )}
               </button>
+              {!id && (
+                <button
+                  type="button"
+                  onClick={handleSaveDraft}
+                  disabled={submitting}
+                  className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 rounded-lg hover:shadow-lg hover:-translate-y-1 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {submitting ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></div>
+                      Saving...
+                    </span>
+                  ) : (
+                    <span>📋 Save as Draft</span>
+                  )}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => navigate('/admin/products')}

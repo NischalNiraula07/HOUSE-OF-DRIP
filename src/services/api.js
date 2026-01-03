@@ -121,6 +121,28 @@ export const productAPI = {
     body: sizeColor,
     requiresAuth: false,
   }),
+
+  // Draft management methods
+  getDrafts: (filters = {}) => {
+    const query = new URLSearchParams(filters).toString();
+    return apiCall(`/products/drafts${query ? '?' + query : ''}`);
+  },
+
+  saveDraft: (productData) => apiCall('/products/save-draft', {
+    method: 'POST',
+    body: productData,
+    requiresAuth: true,
+  }),
+
+  publish: (id) => apiCall(`/products/${id}/publish`, {
+    method: 'POST',
+    requiresAuth: true,
+  }),
+
+  unpublish: (id) => apiCall(`/products/${id}/unpublish`, {
+    method: 'POST',
+    requiresAuth: true,
+  }),
 };
 
 // Order endpoints
