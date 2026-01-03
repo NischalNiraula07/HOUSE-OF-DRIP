@@ -3,6 +3,8 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const bcryptjs = require('bcryptjs');
 const User = require('../models/User');
+const { sendSuccess, sendError, sendValidationError } = require('../utils/responseHandler');
+const { validateEmail, validatePassword } = require('../utils/validators');
 
 // Generate JWT Token
 const generateToken = (userId) => {
@@ -16,34 +18,43 @@ router.post('/register', async (req, res) => {
   try {
     const { name, email, password, confirmPassword } = req.body;
 
-    // Validation
-    if (!name || !email || !password || !confirmPassword) {
-      return res.status(400).json({
-        success: false,
-        message: 'Please provide all required fields'
-      });
+    // Comprehensive validation
+    const errors = [];
+    
+    if (!name || name.trim().length === 0) {
+      errors.push('Name is required');
+    }
+    
+    if (!email || !validateEmail(email)) {
+      errors.push('Valid email address is required');
+    }
+    
+    if (!password || !validatePassword(password)) {
+      errors.push('Password must be at least 6 characters long');
+    }
+    
+    if (!confirmPassword) {
+      errors.push('Password confirmation is required');
+    }
+    
+    if (password && confirmPassword && password !== confirmPassword) {
+      errors.push('Passwords do not match');
     }
 
-    if (password !== confirmPassword) {
-      return res.status(400).json({
-        success: false,
-        message: 'Passwords do not match'
-      });
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
     }
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(409).json({
-        success: false,
-        message: 'Email already registered'
-      });
+      return sendError(res, 'Email already registered. Please use another email or try logging in.', 409);
     }
 
     // Create new user
     const user = new User({
-      name,
-      email,
+      name: name.trim(),
+      email: email.toLowerCase(),
       password
     });
     await user.save();
@@ -51,9 +62,7 @@ router.post('/register', async (req, res) => {
     // Generate token
     const token = generateToken(user._id);
 
-    res.status(201).json({
-      success: true,
-      message: 'User registered successfully',
+    sendSuccess(res, {
       token,
       user: {
         id: user._id,
@@ -61,13 +70,10 @@ router.post('/register', async (req, res) => {
         email: user.email,
         role: user.role
       }
-    });
+    }, 'Account created successfully! Welcome to HOD.', 201);
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Error registering user',
-      error: error.message
-    });
+    console.error('Registration error:', error);
+    sendError(res, 'Failed to create account. Please try again.', 500, error);
   }
 });
 
@@ -77,39 +83,38 @@ router.post('/login', async (req, res) => {
     const { email, password } = req.body;
 
     // Validation
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Please provide email and password'
-      });
+    const errors = [];
+    
+    if (!email || !validateEmail(email)) {
+      errors.push('Valid email address is required');
+    }
+    
+    if (!password) {
+      errors.push('Password is required');
+    }
+
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
     }
 
     // Find user and select password field
-    const user = await User.findOne({ email }).select('+password');
+    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
 
     if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid credentials'
-      });
+      return sendError(res, 'Invalid email or password. Please check and try again.', 401);
     }
 
     // Check password
-    const isPasswordValid = bcryptjs.compareSync(password, user.password);
+    const isPasswordValid = await bcryptjs.compare(password, user.password);
 
     if (!isPasswordValid) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid credentials'
-      });
+      return sendError(res, 'Invalid email or password. Please check and try again.', 401);
     }
 
     // Generate token
     const token = generateToken(user._id);
 
-    res.json({
-      success: true,
-      message: 'Logged in successfully',
+    sendSuccess(res, {
       token,
       user: {
         id: user._id,
@@ -117,13 +122,10 @@ router.post('/login', async (req, res) => {
         email: user.email,
         role: user.role
       }
-    });
+    }, `Welcome back, ${user.name}!`);
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Error logging in',
-      error: error.message
-    });
+    console.error('Login error:', error);
+    sendError(res, 'Login failed. Please try again.', 500, error);
   }
 });
 
@@ -133,24 +135,23 @@ router.get('/me', async (req, res) => {
     const token = req.headers.authorization?.split(' ')[1];
 
     if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: 'No token provided'
-      });
+      return sendError(res, 'Authentication token is required. Please login first.', 401);
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    let decoded;
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (err) {
+      return sendError(res, 'Invalid or expired token. Please login again.', 401, err);
+    }
+
     const user = await User.findById(decoded.userId);
 
     if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found'
-      });
+      return sendError(res, 'User not found.', 404);
     }
 
-    res.json({
-      success: true,
+    sendSuccess(res, {
       user: {
         id: user._id,
         name: user.name,
@@ -159,13 +160,10 @@ router.get('/me', async (req, res) => {
         phone: user.phone,
         address: user.address
       }
-    });
+    }, 'User information retrieved successfully');
   } catch (error) {
-    res.status(401).json({
-      success: false,
-      message: 'Invalid token',
-      error: error.message
-    });
+    console.error('Get user error:', error);
+    sendError(res, 'Failed to retrieve user information.', 500, error);
   }
 });
 

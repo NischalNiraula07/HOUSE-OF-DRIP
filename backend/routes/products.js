@@ -1,11 +1,24 @@
 const express = require('express');
 const router = express.Router();
 const Product = require('../models/Product');
+const { sendSuccess, sendError, sendValidationError, sendPaginatedSuccess } = require('../utils/responseHandler');
+const { validateProductInput } = require('../utils/validators');
 
-// Get all products with filtering and sorting
+// Get all products with advanced filtering and sorting
 router.get('/', async (req, res) => {
   try {
-    const { category, minPrice, maxPrice, sortBy, search } = req.query;
+    const { 
+      category, 
+      minPrice, 
+      maxPrice, 
+      sortBy, 
+      search, 
+      page = 1, 
+      limit = 10,
+      featured,
+      inStock,
+      minRating
+    } = req.query;
     
     let query = {};
 
@@ -19,6 +32,21 @@ router.get('/', async (req, res) => {
       query.price = {};
       if (minPrice) query.price.$gte = parseFloat(minPrice);
       if (maxPrice) query.price.$lte = parseFloat(maxPrice);
+    }
+
+    // Filter by featured
+    if (featured === 'true') {
+      query.featured = true;
+    }
+
+    // Filter in stock only
+    if (inStock === 'true') {
+      query.stock = { $gt: 0 };
+    }
+
+    // Filter by minimum rating
+    if (minRating) {
+      query.rating = { $gte: parseFloat(minRating) };
     }
 
     // Search by name or description
@@ -39,7 +67,10 @@ router.get('/', async (req, res) => {
         sortOptions = { price: -1 };
         break;
       case 'rating':
-        sortOptions = { rating: -1 };
+        sortOptions = { rating: -1, reviews: -1 };
+        break;
+      case 'popular':
+        sortOptions = { reviews: -1, rating: -1 };
         break;
       case 'newest':
         sortOptions = { createdAt: -1 };
@@ -48,69 +79,86 @@ router.get('/', async (req, res) => {
         sortOptions = { createdAt: -1 };
     }
 
-    const products = await Product.find(query).sort(sortOptions);
+    // Pagination
+    const pageNum = Math.max(1, parseInt(page) || 1);
+    const limitNum = Math.max(1, Math.min(100, parseInt(limit) || 10));
+    const skip = (pageNum - 1) * limitNum;
 
-    res.json({
-      success: true,
-      count: products.length,
-      data: products
-    });
+    const totalProducts = await Product.countDocuments(query);
+    const products = await Product.find(query)
+      .sort(sortOptions)
+      .skip(skip)
+      .limit(limitNum);
+
+    sendPaginatedSuccess(res, products, {
+      total: totalProducts,
+      page: pageNum,
+      pages: Math.ceil(totalProducts / limitNum),
+      limit: limitNum
+    }, 'Products retrieved successfully');
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Error fetching products',
-      error: error.message
-    });
+    console.error('Products fetch error:', error);
+    sendError(res, 'Failed to retrieve products. Please try again.', 500, error);
   }
 });
 
 // Get single product by ID
 router.get('/:id', async (req, res) => {
   try {
+    // Validate MongoDB ID format
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
     const product = await Product.findById(req.params.id);
     
     if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: 'Product not found'
-      });
+      return sendError(res, 'Product not found. It may have been deleted.', 404);
     }
 
-    res.json({
-      success: true,
-      data: product
-    });
+    sendSuccess(res, product, 'Product retrieved successfully');
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Error fetching product',
-      error: error.message
-    });
+    console.error('Product fetch error:', error);
+    sendError(res, 'Failed to retrieve product.', 500, error);
   }
 });
 
 // Create new product (admin only)
 router.post('/', async (req, res) => {
   try {
+    // Validate input
+    const validation = validateProductInput(req.body);
+    if (!validation.isValid) {
+      return sendValidationError(res, validation.errors, validation.fieldErrors);
+    }
+
     const product = await Product.create(req.body);
     
-    res.status(201).json({
-      success: true,
-      message: 'Product created successfully',
-      data: product
-    });
+    sendSuccess(res, product, 'Product created successfully!', 201);
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: 'Error creating product',
-      error: error.message
-    });
+    console.error('Product creation error:', error);
+    if (error.name === 'ValidationError') {
+      const errors = Object.values(error.errors).map(e => e.message);
+      return sendValidationError(res, errors);
+    }
+    sendError(res, 'Failed to create product.', 400, error);
   }
 });
 
 // Update product (admin only)
 router.put('/:id', async (req, res) => {
   try {
+    // Validate ID format
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
+    // Validate input
+    const validation = validateProductInput(req.body);
+    if (!validation.isValid) {
+      return sendValidationError(res, validation.errors, validation.fieldErrors);
+    }
+
     const product = await Product.findByIdAndUpdate(
       req.params.id,
       req.body,
@@ -118,49 +166,75 @@ router.put('/:id', async (req, res) => {
     );
 
     if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: 'Product not found'
-      });
+      return sendError(res, 'Product not found.', 404);
     }
 
-    res.json({
-      success: true,
-      message: 'Product updated successfully',
-      data: product
-    });
+    sendSuccess(res, product, 'Product updated successfully!');
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: 'Error updating product',
-      error: error.message
-    });
+    console.error('Product update error:', error);
+    if (error.name === 'ValidationError') {
+      const errors = Object.values(error.errors).map(e => e.message);
+      return sendValidationError(res, errors);
+    }
+    sendError(res, 'Failed to update product.', 400, error);
   }
 });
 
-// Delete product (admin only)
+// Delete product (admin only) - Soft delete
 router.delete('/:id', async (req, res) => {
   try {
-    const product = await Product.findByIdAndDelete(req.params.id);
-
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: 'Product not found'
-      });
+    // Validate ID format
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
     }
 
-    res.json({
-      success: true,
-      message: 'Product deleted successfully',
-      data: product
-    });
+    // Soft delete - mark as deleted instead of removing from database
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      {
+        isDeleted: true,
+        deletedAt: new Date()
+      },
+      { new: true }
+    );
+
+    if (!product) {
+      return sendError(res, 'Product not found.', 404);
+    }
+
+    sendSuccess(res, { id: product._id, name: product.name, deletedAt: product.deletedAt }, 'Product deleted successfully!');
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Error deleting product',
-      error: error.message
-    });
+    console.error('Product deletion error:', error);
+    sendError(res, 'Failed to delete product.', 500, error);
+  }
+});
+
+// Restore product (admin only)
+router.patch('/:id/restore', async (req, res) => {
+  try {
+    // Validate ID format
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
+    // Restore deleted product
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      {
+        isDeleted: false,
+        deletedAt: null
+      },
+      { new: true }
+    );
+
+    if (!product) {
+      return sendError(res, 'Product not found.', 404);
+    }
+
+    sendSuccess(res, product, 'Product restored successfully!');
+  } catch (error) {
+    console.error('Product restore error:', error);
+    sendError(res, 'Failed to restore product.', 500, error);
   }
 });
 

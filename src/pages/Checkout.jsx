@@ -17,6 +17,7 @@ export default function Checkout() {
     city: '',
     state: '',
     zipCode: '',
+    country: 'USA',
     paymentMethod: 'credit_card',
   })
   const [orderPlaced, setOrderPlaced] = useState(false)
@@ -47,33 +48,34 @@ export default function Checkout() {
 
     setIsProcessing(true)
     try {
-      // Create order via API
+      // Create order via API with correct backend structure
       const orderData = {
-        items: cart.map((item) => ({
-          productId: item._id || item.id,
+        user: user?._id || user?.id,
+        orderItems: cart.map((item) => ({
+          product: item._id || item.id,
           name: item.name,
           price: item.price,
           quantity: 1,
-          size: item.size,
+          size: item.size || '',
         })),
         shippingAddress: {
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          email: formData.email,
-          phone: formData.phone,
-          address: formData.address,
+          street: formData.address,
           city: formData.city,
           state: formData.state,
           zipCode: formData.zipCode,
+          country: formData.country || 'USA',
         },
         paymentMethod: formData.paymentMethod,
+        subtotal: subtotal,
+        tax: tax,
+        shippingCost: 0,
         totalAmount: subtotal + tax,
       }
 
       const response = await orderAPI.create(orderData)
       
       setOrderPlaced(true)
-      setOrderId(response.orderId || response.order?._id)
+      setOrderId(response.data?._id || response.data?.id || response.orderId)
       clearCart()
       
       setTimeout(() => {
@@ -220,6 +222,19 @@ export default function Checkout() {
                     onChange={handleInputChange}
                     className="col-span-2 px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
                   />
+                  <select
+                    name="country"
+                    value={formData.country}
+                    onChange={handleInputChange}
+                    className="col-span-2 px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-black focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  >
+                    <option value="USA">United States</option>
+                    <option value="Canada">Canada</option>
+                    <option value="Mexico">Mexico</option>
+                    <option value="UK">United Kingdom</option>
+                    <option value="Australia">Australia</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
               </div>
 

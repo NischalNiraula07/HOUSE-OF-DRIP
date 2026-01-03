@@ -40,8 +40,8 @@ export function AuthProvider({ children }) {
         password,
         confirmPassword: password
       })
-      localStorage.setItem('authToken', response.token)
-      setUser(response.user)
+      localStorage.setItem('authToken', response.data.token)
+      setUser(response.data.user)
       setError(null)
       return response
     } catch (err) {
@@ -56,8 +56,8 @@ export function AuthProvider({ children }) {
     try {
       setLoading(true)
       const response = await authAPI.login({ email, password })
-      localStorage.setItem('authToken', response.token)
-      setUser(response.user)
+      localStorage.setItem('authToken', response.data.token)
+      setUser(response.data.user)
       setError(null)
       return response
     } catch (err) {

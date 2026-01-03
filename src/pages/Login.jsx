@@ -28,7 +28,7 @@ export default function Login() {
     
     try {
       await login(email, password)
-      navigate('/')
+      navigate('/admin')
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.')
     } finally {

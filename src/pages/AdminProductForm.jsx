@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { productAPI } from '../services/api'
+import AdminSidebar from '../components/AdminSidebar'
 
 export default function AdminProductForm() {
   const navigate = useNavigate()
@@ -90,161 +91,232 @@ export default function AdminProductForm() {
 
   if (loading) {
     return (
-      <div className="pt-20 pb-12 min-h-screen flex items-center justify-center">
-        <p className="text-gray-600">Loading...</p>
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+        <AdminSidebar />
+        <div className="md:ml-64 pt-20 pb-12 px-6">
+          <div className="max-w-2xl mx-auto py-8 flex items-center justify-center h-96">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          </div>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="pt-20 pb-12 min-h-screen bg-gray-50">
-      <div className="max-w-2xl mx-auto px-6 py-12">
-        {/* Header */}
-        <div className="mb-8">
-          <Link to="/admin/products" className="text-blue-500 hover:text-blue-700 font-semibold mb-4 inline-block">
-            ← Back to Products
-          </Link>
-          <h1 className="text-4xl font-bold text-black">{id ? 'Edit Product' : 'Add New Product'}</h1>
-        </div>
-
-        {/* Error Message */}
-        {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-            {error}
-          </div>
-        )}
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-8 space-y-6">
-          <div className="grid grid-cols-2 gap-6">
-            {/* Name */}
-            <div className="col-span-2">
-              <label className="block text-black font-semibold mb-2">Product Name *</label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleInputChange}
-                required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="e.g., Classic Blue Denim"
-              />
-            </div>
-
-            {/* Description */}
-            <div className="col-span-2">
-              <label className="block text-black font-semibold mb-2">Description</label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleInputChange}
-                rows="4"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Describe the product..."
-              />
-            </div>
-
-            {/* Price */}
-            <div>
-              <label className="block text-black font-semibold mb-2">Price *</label>
-              <input
-                type="number"
-                name="price"
-                value={formData.price}
-                onChange={handleInputChange}
-                required
-                step="0.01"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="99.99"
-              />
-            </div>
-
-            {/* Stock */}
-            <div>
-              <label className="block text-black font-semibold mb-2">Stock *</label>
-              <input
-                type="number"
-                name="stock"
-                value={formData.stock}
-                onChange={handleInputChange}
-                required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="50"
-              />
-            </div>
-
-            {/* Category */}
-            <div>
-              <label className="block text-black font-semibold mb-2">Category *</label>
-              <select
-                name="category"
-                value={formData.category}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      <AdminSidebar />
+      <div className="md:ml-64 pt-20 pb-12 px-4 md:px-6">
+        <div className="max-w-3xl mx-auto py-8">
+          {/* Header */}
+          <div className="mb-10">
+            <div className="flex items-center gap-3 mb-6">
+              <button
+                onClick={() => navigate('/admin/products')}
+                className="p-2 hover:bg-gray-200 rounded-lg transition"
               >
-                <option value="jeans">Jeans</option>
-                <option value="jackets">Jackets</option>
-                <option value="shirts">Shirts</option>
-                <option value="accessories">Accessories</option>
-              </select>
+                ← Back
+              </button>
+              <h1 className="text-4xl font-bold text-gray-900">
+                {id ? 'Edit Product' : 'Add New Product'}
+              </h1>
             </div>
-
-            {/* Image Emoji */}
-            <div>
-              <label className="block text-black font-semibold mb-2">Image Emoji</label>
-              <input
-                type="text"
-                name="image"
-                value={formData.image}
-                onChange={handleInputChange}
-                maxLength="2"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-2xl"
-                placeholder="👖"
-              />
-            </div>
-
-            {/* Sizes */}
-            <div>
-              <label className="block text-black font-semibold mb-2">Sizes (comma-separated)</label>
-              <input
-                type="text"
-                value={formData.sizes.join(', ')}
-                onChange={(e) => handleArrayInput(e, 'sizes')}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="XS, S, M, L, XL"
-              />
-            </div>
-
-            {/* Colors */}
-            <div>
-              <label className="block text-black font-semibold mb-2">Colors (comma-separated)</label>
-              <input
-                type="text"
-                value={formData.colors.join(', ')}
-                onChange={(e) => handleArrayInput(e, 'colors')}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Black, Blue, White"
-              />
-            </div>
+            <p className="text-gray-600">
+              {id ? 'Update product details' : 'Create a new product for your store'}
+            </p>
           </div>
 
-          {/* Submit Button */}
-          <div className="flex gap-4 pt-6">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {submitting ? 'Saving...' : id ? 'Update Product' : 'Create Product'}
-            </button>
-            <Link
-              to="/admin/products"
-              className="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition-colors font-semibold text-center"
-            >
-              Cancel
-            </Link>
-          </div>
-        </form>
+          {/* Error Message */}
+          {error && (
+            <div className="mb-8 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+              <span className="text-2xl">⚠️</span>
+              <div>
+                <p className="font-semibold text-red-900">Error</p>
+                <p className="text-red-700 text-sm mt-1">{error}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
+            {/* Basic Information */}
+            <div className="mb-10">
+              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <span className="text-2xl">📝</span> Basic Information
+              </h2>
+
+              {/* Name */}
+              <div className="mb-6">
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Product Name *</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  placeholder="e.g., Classic Blue Denim Jacket"
+                />
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  rows="5"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
+                  placeholder="Describe the product features, materials, and care instructions..."
+                />
+              </div>
+            </div>
+
+            {/* Pricing & Stock */}
+            <div className="mb-10">
+              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <span className="text-2xl">💰</span> Pricing & Stock
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Price */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Price *</label>
+                  <div className="flex items-center">
+                    <span className="text-gray-500 text-lg mr-2">$</span>
+                    <input
+                      type="number"
+                      name="price"
+                      value={formData.price}
+                      onChange={handleInputChange}
+                      required
+                      step="0.01"
+                      min="0"
+                      className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      placeholder="99.99"
+                    />
+                  </div>
+                </div>
+
+                {/* Stock */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Stock *</label>
+                  <input
+                    type="number"
+                    name="stock"
+                    value={formData.stock}
+                    onChange={handleInputChange}
+                    required
+                    min="0"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                    placeholder="50"
+                  />
+                </div>
+
+                {/* Category */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Category *</label>
+                  <select
+                    name="category"
+                    value={formData.category}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  >
+                    <option value="jeans">Jeans</option>
+                    <option value="jackets">Jackets</option>
+                    <option value="shirts">Shirts</option>
+                    <option value="accessories">Accessories</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Variants */}
+            <div className="mb-10">
+              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <span className="text-2xl">👕</span> Variants & Options
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Sizes */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Sizes (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.sizes.join(', ')}
+                    onChange={(e) => handleArrayInput(e, 'sizes')}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                    placeholder="XS, S, M, L, XL, XXL"
+                  />
+                </div>
+
+                {/* Colors */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Colors (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.colors.join(', ')}
+                    onChange={(e) => handleArrayInput(e, 'colors')}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                    placeholder="Black, Blue, White, Red"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Display Settings */}
+            <div className="mb-10">
+              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <span className="text-2xl">🎨</span> Display Settings
+              </h2>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Image Emoji</label>
+                <input
+                  type="text"
+                  name="image"
+                  value={formData.image}
+                  onChange={handleInputChange}
+                  maxLength="2"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-4xl text-center"
+                  placeholder="👖"
+                />
+                <p className="text-xs text-gray-500 mt-2">
+                  Use emoji to represent your product (press Cmd+Ctrl+Space on Mac to open emoji picker)
+                </p>
+              </div>
+            </div>
+
+            {/* Form Actions */}
+            <div className="flex gap-4 pt-8 border-t border-gray-200">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 rounded-lg hover:shadow-lg hover:-translate-y-1 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {submitting ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></div>
+                    Saving...
+                  </span>
+                ) : (
+                  <span>{id ? '✅ Update Product' : '➕ Create Product'}</span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/products')}
+                className="flex-1 bg-gray-100 text-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-200 transition"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   )

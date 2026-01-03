@@ -54,6 +54,15 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
+    isDeleted: {
+      type: Boolean,
+      default: false,
+      index: true
+    },
+    deletedAt: {
+      type: Date,
+      default: null
+    },
     createdAt: {
       type: Date,
       default: Date.now
@@ -65,5 +74,13 @@ const productSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Middleware to exclude deleted products by default
+productSchema.pre(/^find/, function() {
+  if (this.options._recursed) {
+    return;
+  }
+  this.where({ isDeleted: false });
+});
 
 module.exports = mongoose.model('Product', productSchema);

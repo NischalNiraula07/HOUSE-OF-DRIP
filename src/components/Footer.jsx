@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <>
       <Newsletter />
-      <footer className="bg-gray-50 border-t border-gray-200/50">
+      <footer className="bg-gray-50 border-t border-gray-200/50 relative z-10">
         {/* Main Footer Content */}
         <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">

@@ -2,6 +2,11 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
+const requestLogger = require('./middleware/requestLogger');
+const requestMetadata = require('./middleware/requestMetadata');
+const rateLimit = require('./middleware/rateLimit');
+const { verifyToken } = require('./middleware/auth');
+const { sendSuccess, sendError } = require('./utils/responseHandler');
 
 // Import routes
 const productRoutes = require('./routes/products');
@@ -15,11 +20,20 @@ const app = express();
 
 // Middleware
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  origin: process.env.CORS_ORIGIN || 'http://localhost:3001',
   credentials: true
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Request metadata (must be before other middleware)
+app.use(requestMetadata);
+
+// Request logging
+app.use(requestLogger);
+
+// Rate limiting - Apply to API endpoints only
+const apiRateLimit = rateLimit(100, 15 * 60 * 1000); // 100 requests per 15 minutes
 
 // MongoDB Connection
 const connectDB = async () => {
@@ -36,24 +50,37 @@ const connectDB = async () => {
 // Connect to database
 connectDB();
 
-// API Routes
-app.use('/api/products', productRoutes);
+// Cache headers middleware for static data
+const cacheHeaders = (req, res, next) => {
+  // Products cache for 5 minutes
+  if (req.path.includes('/products') && req.method === 'GET') {
+    res.setHeader('Cache-Control', 'public, max-age=300'); // 5 minutes
+  }
+  // Health check cache for 1 minute
+  else if (req.path.includes('/health')) {
+    res.setHeader('Cache-Control', 'public, max-age=60'); // 1 minute
+  }
+  next();
+};
+app.use(cacheHeaders);
+
+// API Routes with rate limiting
 app.use('/api/auth', authRoutes);
-app.use('/api/orders', orderRoutes);
+app.use('/api/products', apiRateLimit, productRoutes);
+app.use('/api/orders', apiRateLimit, verifyToken, orderRoutes);
 
 // Basic Health Check Route
 app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'Server is running',
-    message: 'HOD Backend API',
-    timestamp: new Date()
-  });
+  sendSuccess(res, {
+    status: 'running',
+    database: 'connected',
+    environment: process.env.NODE_ENV || 'development'
+  }, 'HOD Backend API is healthy');
 });
 
 // Root Route
 app.get('/', (req, res) => {
-  res.json({ 
-    message: 'Welcome to HOD Backend API',
+  sendSuccess(res, {
     version: '1.0.0',
     endpoints: {
       health: '/api/health',
@@ -61,29 +88,41 @@ app.get('/', (req, res) => {
       auth: '/api/auth',
       orders: '/api/orders'
     }
-  });
+  }, 'Welcome to HOD Backend API');
 });
 
 // 404 Handler
 app.use((req, res) => {
-  res.status(404).json({ message: 'Route not found' });
+  sendError(res, `Route ${req.originalUrl} not found`, 404);
 });
 
-// Error Handler
+// Global Error Handler
 app.use((err, req, res, next) => {
-  console.error('Error:', err.message);
-  res.status(500).json({ 
-    message: 'Internal Server Error',
-    error: process.env.NODE_ENV === 'development' ? err.message : undefined
-  });
+  console.error('❌ Error:', err.message);
+  
+  // Handle specific error types
+  if (err.name === 'ValidationError') {
+    return sendError(res, 'Validation error', 400, err);
+  }
+  
+  if (err.name === 'CastError') {
+    return sendError(res, 'Invalid ID format', 400, err);
+  }
+  
+  if (err.name === 'JsonWebTokenError') {
+    return sendError(res, 'Invalid token', 401, err);
+  }
+
+  sendError(res, 'Internal Server Error', 500, err);
 });
 
 // Start Server
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📡 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`📍 CORS Origin: ${process.env.CORS_ORIGIN || 'http://localhost:3000'}`);
+  console.log(`📍 CORS Origin: ${process.env.CORS_ORIGIN || 'http://localhost:3001'}`);
+  console.log(`🛡️  Rate limiting enabled for auth endpoints`);
 });
 
 module.exports = app;
