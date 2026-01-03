@@ -226,6 +226,69 @@ export const uploadAPI = {
   }),
 };
 
+// Import endpoints
+export const importAPI = {
+  upload: async (formData) => {
+    const token = getToken();
+    const headers = {};
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/import/csv`, {
+        method: 'POST',
+        headers,
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Upload failed');
+      }
+
+      return data;
+    } catch (error) {
+      console.error('Upload Error:', error);
+      throw error;
+    }
+  },
+
+  preview: async (formData) => {
+    const token = getToken();
+    const headers = {};
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/import/preview`, {
+        method: 'POST',
+        headers,
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Preview failed');
+      }
+
+      return data;
+    } catch (error) {
+      console.error('Preview Error:', error);
+      throw error;
+    }
+  },
+
+  downloadTemplate: () => {
+    window.location.href = `${API_BASE_URL}/import/template`;
+  },
+};
+
 // Health check
 export const healthCheck = () => apiCall('/health');
 

@@ -14,6 +14,7 @@ const authRoutes = require('./routes/auth');
 const orderRoutes = require('./routes/orders');
 const siteContentRoutes = require('./routes/siteContent');
 const uploadRoutes = require('./routes/upload');
+const importRoutes = require('./routes/import');
 
 // Load environment variables
 dotenv.config();
@@ -75,6 +76,7 @@ app.use('/api/products', apiRateLimit, productRoutes);
 app.use('/api/orders', apiRateLimit, verifyToken, orderRoutes);
 app.use('/api/site-content', siteContentRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/import', importRoutes);
 
 // Basic Health Check Route
 app.get('/api/health', (req, res) => {
