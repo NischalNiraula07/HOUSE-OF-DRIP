@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { productAPI } from '../services/api'
 import AdminSidebar from '../components/AdminSidebar'
+import RichTextEditor from '../components/RichTextEditor'
 
 export default function AdminProductForm() {
   const navigate = useNavigate()
@@ -161,13 +162,9 @@ export default function AdminProductForm() {
               {/* Description */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
-                <textarea
-                  name="description"
+                <RichTextEditor 
                   value={formData.description}
-                  onChange={handleInputChange}
-                  rows="5"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
-                  placeholder="Describe the product features, materials, and care instructions..."
+                  onChange={(html) => setFormData({ ...formData, description: html })}
                 />
               </div>
             </div>

@@ -124,7 +124,10 @@ export default function ProductDetail() {
                   <span className="font-semibold text-gray-700">{product.rating}</span>
                 </div>
               </div>
-              <p className="text-gray-600 text-lg">{product.description}</p>
+              <div 
+                className="prose prose-sm max-w-none text-gray-600 text-lg"
+                dangerouslySetInnerHTML={{ __html: product.description }}
+              />
             </div>
 
             {/* Size Selection */}
