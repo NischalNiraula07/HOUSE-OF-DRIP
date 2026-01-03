@@ -70,17 +70,17 @@ export default function Store() {
     })
 
   return (
-    <div className="pt-20">
+    <div className="pt-20 bg-white dark:bg-gray-900 transition-colors duration-300">
       {toast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[999] bg-black text-white px-6 py-3 rounded-full shadow-lg animate-fadeIn">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[999] bg-black dark:bg-gray-700 text-white px-6 py-3 rounded-full shadow-lg animate-fadeIn">
           {toast}
         </div>
       )}
       {/* Hero Section */}
-      <div className="w-full bg-gradient-to-r from-gray-900 to-gray-800 py-16 px-6">
+      <div className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-gray-950 dark:to-gray-900 py-16 px-6">
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-5xl font-bold text-white mb-4">Denim Collection</h1>
-          <p className="text-xl text-gray-300">Explore our exclusive range of premium denim</p>
+          <p className="text-xl text-gray-300 dark:text-gray-400">Explore our exclusive range of premium denim</p>
         </div>
       </div>
 
@@ -88,15 +88,15 @@ export default function Store() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sidebar with ProductFilter */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24 bg-white/5 backdrop-blur-md border border-white/20 rounded-2xl p-6">
+            <div className="sticky top-24 bg-white/5 dark:bg-gray-800/40 backdrop-blur-md border border-white/20 dark:border-gray-700/40 rounded-2xl p-6">
               <ProductFilter 
                 filters={filters}
                 onFilterChange={handleFilterChange}
               />
 
               {/* Cart Summary */}
-              <div className="mt-8 border-t border-gray-300 pt-6">
-                <h3 className="text-lg font-bold mb-4">Cart ({cart.length})</h3>
+              <div className="mt-8 border-t border-gray-300 dark:border-gray-700 pt-6">
+                <h3 className="text-lg font-bold mb-4 text-black dark:text-white">Cart ({cart.length})</h3>
                 <button
                   onClick={() => setShowCart(!showCart)}
                   className="w-full bg-black text-white py-3 rounded-lg hover:bg-gray-800 transition-colors font-semibold"

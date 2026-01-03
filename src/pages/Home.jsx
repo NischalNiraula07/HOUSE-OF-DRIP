@@ -83,20 +83,20 @@ export default function Home() {
   }
 
   return (
-    <div className="bg-white">
+    <div className="bg-white dark:bg-gray-900 transition-colors duration-300">
       {/* Loading State */}
       {loading && (
-        <div className="flex items-center justify-center h-screen">
+        <div className="flex items-center justify-center h-screen bg-white dark:bg-gray-900">
           <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            <p className="mt-4 text-gray-600">Loading content...</p>
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400"></div>
+            <p className="mt-4 text-gray-600 dark:text-gray-400">Loading content...</p>
           </div>
         </div>
       )}
 
       {/* Error State */}
       {error && !loading && (
-        <div className="pt-20 bg-gradient-to-br from-gray-900 via-gray-800 to-black h-screen flex items-center justify-center">
+        <div className="pt-20 bg-gradient-to-br from-gray-900 via-gray-800 to-black dark:from-gray-950 dark:via-gray-900 dark:to-gray-900 h-screen flex items-center justify-center">
           <div className="text-center text-white">
             <p className="text-xl mb-4">Failed to load content</p>
             <button
@@ -113,7 +113,7 @@ export default function Home() {
       {!loading && !error && siteContent && (
         <>
           {/* Hero Section with Dynamic Content */}
-          <div className="pt-20 relative h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black overflow-hidden flex items-center">
+          <div className="pt-20 relative h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black dark:from-gray-950 dark:via-gray-900 dark:to-black overflow-hidden flex items-center">
             <div
               className="absolute inset-0 opacity-10"
               style={{
@@ -123,11 +123,11 @@ export default function Home() {
             ></div>
             <div className="relative max-w-7xl mx-auto px-6 text-center">
               <h1 className="text-7xl font-bold text-white mb-6">{siteContent.hero.title}</h1>
-              <p className="text-2xl text-gray-300 font-light mb-8">{siteContent.hero.subtitle}</p>
+              <p className="text-2xl text-gray-300 dark:text-gray-400 font-light mb-8">{siteContent.hero.subtitle}</p>
               <button
                 onClick={() => navigate(siteContent.hero.ctaLink)}
 
-            className="bg-white text-black px-10 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition-all shadow-lg hover:shadow-xl"
+            className="bg-white text-black dark:bg-blue-600 dark:text-white px-10 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 dark:hover:bg-blue-700 transition-all shadow-lg hover:shadow-xl"
           >
             {siteContent.hero.ctaText}
           </button>
@@ -135,13 +135,13 @@ export default function Home() {
       </div>
 
       {/* Featured Products Section */}
-      <div className="w-full bg-gradient-to-r from-gray-50 to-gray-100 py-24 px-6">
+      <div className="w-full bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 py-24 px-6 transition-colors duration-300">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-5xl font-bold mb-4 text-gray-900">Featured Collection</h2>
-          <p className="text-lg text-gray-600 mb-12">Discover our most coveted pieces</p>
+          <h2 className="text-5xl font-bold mb-4 text-gray-900 dark:text-white">Featured Collection</h2>
+          <p className="text-lg text-gray-600 dark:text-gray-400 mb-12">Discover our most coveted pieces</p>
           <button
             onClick={() => navigate('/store')}
-            className="bg-black text-white px-8 py-3 rounded-lg hover:bg-gray-800 transition-colors duration-200 font-semibold"
+            className="bg-black dark:bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-gray-800 dark:hover:bg-blue-700 transition-colors duration-200 font-semibold"
           >
             Shop Now
           </button>

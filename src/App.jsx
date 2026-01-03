@@ -31,22 +31,24 @@ import { WishlistProvider } from './context/WishlistContext'
 import { ReviewProvider } from './context/ReviewContext'
 import { AuthProvider } from './context/AuthContext'
 import { AlertProvider } from './context/AlertContext'
+import { ThemeProvider } from './context/ThemeContext'
 
 export default function App() {
   return (
-    <AlertProvider>
-      <AuthProvider>
-        <CartProvider>
-          <WishlistProvider>
-            <ReviewProvider>
-              <Router>
-                <Navbar />
-                <Toast />
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/store" element={<Store />} />
-                  <Route path="/collections" element={<Collections />} />
-                  <Route path="/about" element={<About />} />
+    <ThemeProvider>
+      <AlertProvider>
+        <AuthProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <ReviewProvider>
+                <Router>
+                  <Navbar />
+                  <Toast />
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/store" element={<Store />} />
+                    <Route path="/collections" element={<Collections />} />
+                    <Route path="/about" element={<About />} />
                   <Route path="/cart" element={<Cart />} />
                   <Route path="/checkout" element={<Checkout />} />
                   <Route path="/product/:id" element={<ProductDetail />} />
@@ -155,5 +157,6 @@ export default function App() {
         </CartProvider>
       </AuthProvider>
     </AlertProvider>
+    </ThemeProvider>
   )
 }
