@@ -68,6 +68,23 @@ export const productAPI = {
   },
   
   getOne: (id) => apiCall(`/products/${id}`),
+  
+  create: (productData) => apiCall('/products', {
+    method: 'POST',
+    body: productData,
+    requiresAuth: true,
+  }),
+  
+  update: (id, productData) => apiCall(`/products/${id}`, {
+    method: 'PUT',
+    body: productData,
+    requiresAuth: true,
+  }),
+  
+  delete: (id) => apiCall(`/products/${id}`, {
+    method: 'DELETE',
+    requiresAuth: true,
+  }),
 };
 
 // Order endpoints

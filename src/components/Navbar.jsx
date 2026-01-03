@@ -109,12 +109,18 @@ export default function Navbar() {
                     <p className="font-semibold text-sm text-gray-800">{user.name || user.email}</p>
                     <p className="text-xs text-gray-500">{user.email}</p>
                   </div>
+                  <Link
+                    to="/admin"
+                    className="block w-full text-left px-4 py-2 text-sm text-blue-600 hover:bg-gray-100"
+                  >
+                    Admin Dashboard
+                  </Link>
                   <button
                     onClick={() => {
                       logout()
                       navigate('/')
                     }}
-                    className="w-full text-left px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-black"
+                    className="w-full text-left px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-black border-t border-gray-200"
                   >
                     Logout
                   </button>
