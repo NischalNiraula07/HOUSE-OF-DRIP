@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Product = require('../models/Product');
+const ProductRevision = require('../models/ProductRevision');
 const { sendSuccess, sendError, sendValidationError, sendPaginatedSuccess } = require('../utils/responseHandler');
 const { validateProductInput } = require('../utils/validators');
 
@@ -201,6 +202,26 @@ router.post('/', async (req, res) => {
 
     const product = await Product.create(req.body);
     
+    // Create initial revision for the product
+    const userData = {
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email
+    };
+    
+    const metadata = {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent']
+    };
+
+    await ProductRevision.createRevision(
+      product._id,
+      product,
+      'created',
+      userData,
+      metadata
+    );
+    
     sendSuccess(res, product, 'Product created successfully!', 201);
   } catch (error) {
     console.error('Product creation error:', error);
@@ -226,14 +247,37 @@ router.put('/:id', async (req, res) => {
       return sendValidationError(res, validation.errors, validation.fieldErrors);
     }
 
+    const oldProduct = await Product.findById(req.params.id);
+    if (!oldProduct) {
+      return sendError(res, 'Product not found.', 404);
+    }
+
     const product = await Product.findByIdAndUpdate(
       req.params.id,
       req.body,
       { new: true, runValidators: true }
     );
 
-    if (!product) {
-      return sendError(res, 'Product not found.', 404);
+    // Create revision for tracking changes
+    if (product) {
+      const userData = {
+        userId: req.user?.id,
+        userName: req.user?.name,
+        userEmail: req.user?.email
+      };
+      
+      const metadata = {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent']
+      };
+
+      await ProductRevision.createRevision(
+        product._id,
+        product,
+        'updated',
+        userData,
+        metadata
+      );
     }
 
     sendSuccess(res, product, 'Product updated successfully!');
@@ -255,19 +299,35 @@ router.delete('/:id', async (req, res) => {
       return sendError(res, 'Invalid product ID format.', 400);
     }
 
-    // Soft delete - mark as deleted instead of removing from database
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
-      {
-        isDeleted: true,
-        deletedAt: new Date()
-      },
-      { new: true }
-    );
-
+    const product = await Product.findById(req.params.id);
     if (!product) {
       return sendError(res, 'Product not found.', 404);
     }
+
+    // Soft delete - mark as deleted instead of removing from database
+    product.isDeleted = true;
+    product.deletedAt = new Date();
+    await product.save();
+
+    // Create deletion revision
+    const userData = {
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email
+    };
+    
+    const metadata = {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent']
+    };
+
+    await ProductRevision.createRevision(
+      product._id,
+      product,
+      'deleted',
+      userData,
+      metadata
+    );
 
     sendSuccess(res, { id: product._id, name: product.name, deletedAt: product.deletedAt }, 'Product deleted successfully!');
   } catch (error) {
@@ -324,6 +384,26 @@ router.post('/:id/publish', async (req, res) => {
 
     await product.publish();
 
+    // Create revision for publish
+    const userData = {
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email
+    };
+    
+    const metadata = {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent']
+    };
+
+    await ProductRevision.createRevision(
+      product._id,
+      product,
+      'published',
+      userData,
+      metadata
+    );
+
     sendSuccess(res, product, 'Product published successfully!');
   } catch (error) {
     console.error('Product publish error:', error);
@@ -350,10 +430,256 @@ router.post('/:id/unpublish', async (req, res) => {
 
     await product.unpublish();
 
+    // Create revision for unpublish
+    const userData = {
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email
+    };
+    
+    const metadata = {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent']
+    };
+
+    await ProductRevision.createRevision(
+      product._id,
+      product,
+      'unpublished',
+      userData,
+      metadata
+    );
+
     sendSuccess(res, product, 'Product reverted to draft!');
   } catch (error) {
     console.error('Product unpublish error:', error);
     sendError(res, 'Failed to unpublish product.', 500, error);
+  }
+});
+
+// ===== REVISION HISTORY ENDPOINTS =====
+
+// Get revision history for a product
+router.get('/:id/revisions', async (req, res) => {
+  try {
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
+    const { page = 1, limit = 20 } = req.query;
+    const skip = (page - 1) * limit;
+
+    const revisions = await ProductRevision.find({ productId: req.params.id })
+      .sort({ revisionNumber: -1 })
+      .skip(skip)
+      .limit(parseInt(limit))
+      .lean();
+
+    const total = await ProductRevision.countDocuments({ productId: req.params.id });
+
+    const response = {
+      success: true,
+      message: 'Product revision history retrieved!',
+      data: revisions,
+      pagination: {
+        total: total,
+        page: parseInt(page),
+        pages: Math.ceil(total / parseInt(limit)),
+        limit: parseInt(limit)
+      },
+      meta: {
+        requestId: res.locals.requestId,
+        processingTime: `${Date.now() - res.locals.startTime}ms`,
+        timestamp: new Date().toISOString()
+      }
+    };
+
+    return res.status(200).json(response);
+  } catch (error) {
+    console.error('Get revisions error:', error);
+    sendError(res, 'Failed to retrieve revision history.', 500, error);
+  }
+});
+
+// Get single revision details
+router.get('/:id/revisions/:revisionNumber', async (req, res) => {
+  try {
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
+    const revision = await ProductRevision.findOne({
+      productId: req.params.id,
+      revisionNumber: parseInt(req.params.revisionNumber)
+    });
+
+    if (!revision) {
+      return sendError(res, 'Revision not found.', 404);
+    }
+
+    const summary = revision.getSummary();
+    sendSuccess(res, { ...revision.toObject(), summary }, 'Revision details retrieved!');
+  } catch (error) {
+    console.error('Get revision error:', error);
+    sendError(res, 'Failed to retrieve revision.', 500, error);
+  }
+});
+
+// Compare two revisions
+router.get('/:id/revisions/:revisionNumber/compare/:compareNumber', async (req, res) => {
+  try {
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
+    const revision = await ProductRevision.findOne({
+      productId: req.params.id,
+      revisionNumber: parseInt(req.params.revisionNumber)
+    });
+
+    const compareRevision = await ProductRevision.findOne({
+      productId: req.params.id,
+      revisionNumber: parseInt(req.params.compareNumber)
+    });
+
+    if (!revision || !compareRevision) {
+      return sendError(res, 'One or both revisions not found.', 404);
+    }
+
+    const comparison = revision.compareWith(compareRevision);
+
+    sendSuccess(res, {
+      revisionNumber: revision.revisionNumber,
+      compareNumber: compareRevision.revisionNumber,
+      comparison,
+      differenceCount: Object.keys(comparison).length
+    }, 'Revisions compared successfully!');
+  } catch (error) {
+    console.error('Compare revisions error:', error);
+    sendError(res, 'Failed to compare revisions.', 500, error);
+  }
+});
+
+// Restore product to a specific revision
+router.post('/:id/revisions/:revisionNumber/restore', async (req, res) => {
+  try {
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return sendError(res, 'Product not found.', 404);
+    }
+
+    const targetRevision = await ProductRevision.findOne({
+      productId: req.params.id,
+      revisionNumber: parseInt(req.params.revisionNumber)
+    });
+
+    if (!targetRevision) {
+      return sendError(res, 'Revision not found.', 404);
+    }
+
+    // Get the snapshot from the target revision
+    const snapshot = targetRevision.snapshot;
+
+    // Update product with snapshot data (exclude internal fields)
+    const { _id, __v, createdAt, ...restorableFields } = snapshot;
+    Object.assign(product, restorableFields);
+    await product.save();
+
+    // Create restoration revision
+    const userData = {
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email
+    };
+    
+    const metadata = {
+      restoredFromRevision: targetRevision.revisionNumber,
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent']
+    };
+
+    await ProductRevision.createRevision(
+      product._id,
+      product,
+      'restored',
+      userData,
+      metadata
+    );
+
+    sendSuccess(res, product, `Product restored to revision ${targetRevision.revisionNumber}!`);
+  } catch (error) {
+    console.error('Restore revision error:', error);
+    sendError(res, 'Failed to restore revision.', 500, error);
+  }
+});
+
+// Get revision timeline (summary of all changes)
+router.get('/:id/revision-timeline', async (req, res) => {
+  try {
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
+    const revisions = await ProductRevision.find({ productId: req.params.id })
+      .sort({ revisionNumber: 1 })
+      .lean();
+
+    const timeline = revisions.map(rev => ({
+      revisionNumber: rev.revisionNumber,
+      changeType: rev.changeType,
+      changeReason: rev.changeReason,
+      changedAt: rev.createdAt,
+      changedBy: rev.changedBy?.userEmail || 'System',
+      changedFields: rev.changedFields,
+      fieldCount: rev.changedFields.length
+    }));
+
+    sendSuccess(res, timeline, 'Revision timeline retrieved!');
+  } catch (error) {
+    console.error('Get timeline error:', error);
+    sendError(res, 'Failed to retrieve revision timeline.', 500, error);
+  }
+});
+
+// Create initial revision for a product (used on creation)
+router.post('/:id/create-initial-revision', async (req, res) => {
+  try {
+    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      return sendError(res, 'Invalid product ID format.', 400);
+    }
+
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return sendError(res, 'Product not found.', 404);
+    }
+
+    const userData = {
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email
+    };
+    
+    const metadata = {
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent']
+    };
+
+    const revision = await ProductRevision.createRevision(
+      product._id,
+      product,
+      'created',
+      userData,
+      metadata
+    );
+
+    sendSuccess(res, revision, 'Initial revision created!');
+  } catch (error) {
+    console.error('Create initial revision error:', error);
+    sendError(res, 'Failed to create initial revision.', 500, error);
   }
 });
 

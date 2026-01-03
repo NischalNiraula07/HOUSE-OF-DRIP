@@ -143,6 +143,37 @@ export const productAPI = {
     method: 'POST',
     requiresAuth: true,
   }),
+
+  // Revision history methods
+  getRevisions: (id, filters = {}) => {
+    const query = new URLSearchParams(filters).toString();
+    return apiCall(`/products/${id}/revisions${query ? '?' + query : ''}`, {
+      requiresAuth: true,
+    });
+  },
+
+  getRevision: (id, revisionNumber) => apiCall(`/products/${id}/revisions/${revisionNumber}`, {
+    requiresAuth: true,
+  }),
+
+  compareRevisions: (id, revisionNumber, compareNumber) => apiCall(
+    `/products/${id}/revisions/${revisionNumber}/compare/${compareNumber}`,
+    { requiresAuth: true }
+  ),
+
+  restoreRevision: (id, revisionNumber) => apiCall(`/products/${id}/revisions/${revisionNumber}/restore`, {
+    method: 'POST',
+    requiresAuth: true,
+  }),
+
+  getRevisionTimeline: (id) => apiCall(`/products/${id}/revision-timeline`, {
+    requiresAuth: true,
+  }),
+
+  createInitialRevision: (id) => apiCall(`/products/${id}/create-initial-revision`, {
+    method: 'POST',
+    requiresAuth: true,
+  }),
 };
 
 // Order endpoints

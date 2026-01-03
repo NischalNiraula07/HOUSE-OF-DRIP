@@ -25,6 +25,7 @@ import AdminProductsEdit from './pages/AdminProductsEdit'
 import AdminVariants from './pages/AdminVariants'
 import AdminImport from './pages/AdminImport'
 import AdminCategories from './pages/AdminCategories'
+import AdminRevisionHistory from './pages/AdminRevisionHistory'
 import { CartProvider } from './context/CartContext'
 import { WishlistProvider } from './context/WishlistContext'
 import { ReviewProvider } from './context/ReviewContext'
@@ -133,6 +134,14 @@ export default function App() {
                     element={
                       <ProtectedRoute requireAdmin={false}>
                         <AdminCategories />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/products/:id/revisions"
+                    element={
+                      <ProtectedRoute requireAdmin={false}>
+                        <AdminRevisionHistory />
                       </ProtectedRoute>
                     }
                   />

@@ -141,6 +141,14 @@ export default function AdminProductForm() {
               <h1 className="text-4xl font-bold text-gray-900">
                 {id ? 'Edit Product' : 'Add New Product'}
               </h1>
+              {id && (
+                <button
+                  onClick={() => navigate(`/admin/products/${id}/revisions`)}
+                  className="ml-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm flex items-center gap-2"
+                >
+                  📜 View Revision History
+                </button>
+              )}
             </div>
             <p className="text-gray-600">
               {id ? 'Update product details' : 'Create a new product for your store'}
