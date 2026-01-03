@@ -26,6 +26,11 @@ const productSchema = new mongoose.Schema(
       type: String,
       default: '👕'
     },
+    gallery: {
+      type: [String],
+      default: [],
+      description: 'Array of image URLs for product gallery'
+    },
     rating: {
       type: Number,
       default: 0,

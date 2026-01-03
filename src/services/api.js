@@ -122,5 +122,74 @@ export const siteContentAPI = {
   }),
 };
 
+// Upload endpoints
+export const uploadAPI = {
+  uploadImage: (file) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    
+    const token = getToken();
+    const headers = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    return fetch(`${API_BASE_URL}/upload/image`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    })
+      .then((res) => {
+        if (!res.ok) {
+          return res.json().then((data) => {
+            throw new Error(data.message || 'Upload failed');
+          });
+        }
+        return res.json();
+      })
+      .catch((error) => {
+        console.error('Upload Error:', error);
+        throw error;
+      });
+  },
+
+  uploadMultipleImages: (files) => {
+    const formData = new FormData();
+    files.forEach((file) => {
+      formData.append('images', file);
+    });
+    
+    const token = getToken();
+    const headers = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    return fetch(`${API_BASE_URL}/upload/images`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    })
+      .then((res) => {
+        if (!res.ok) {
+          return res.json().then((data) => {
+            throw new Error(data.message || 'Upload failed');
+          });
+        }
+        return res.json();
+      })
+      .catch((error) => {
+        console.error('Upload Error:', error);
+        throw error;
+      });
+  },
+
+  deleteImage: (filename) => apiCall(`/upload/${filename}`, {
+    method: 'DELETE',
+    requiresAuth: true,
+  }),
+};
+
 // Health check
 export const healthCheck = () => apiCall('/health');
+

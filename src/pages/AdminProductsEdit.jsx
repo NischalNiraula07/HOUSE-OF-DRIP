@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import AdminSidebar from '../components/AdminSidebar'
-import { productAPI } from '../services/api'
+import { productAPI, uploadAPI } from '../services/api'
 
 export default function AdminProductsEdit() {
   const { token } = useAuth()
@@ -15,10 +15,12 @@ export default function AdminProductsEdit() {
     category: '',
     stock: '',
     image: '',
+    gallery: [],
   })
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [uploadingGallery, setUploadingGallery] = useState(false)
 
   // Fetch products
   useEffect(() => {
@@ -43,6 +45,52 @@ export default function AdminProductsEdit() {
       ...prev,
       [field]: value,
     }))
+  }
+
+  const handleGalleryUpload = async (e) => {
+    const files = Array.from(e.target.files)
+    if (files.length === 0) return
+
+    try {
+      setUploadingGallery(true)
+      setError('')
+
+      const response = await uploadAPI.uploadMultipleImages(files)
+      const newUrls = response.data.images.map((img) => img.url)
+
+      setFormData((prev) => ({
+        ...prev,
+        gallery: [...(prev.gallery || []), ...newUrls],
+      }))
+
+      setSuccess(`${newUrls.length} images uploaded successfully`)
+      setTimeout(() => setSuccess(''), 3000)
+    } catch (err) {
+      setError('Failed to upload images: ' + err.message)
+      console.error(err)
+    } finally {
+      setUploadingGallery(false)
+    }
+  }
+
+  const handleRemoveGalleryImage = async (index) => {
+    try {
+      const imageUrl = formData.gallery[index]
+      const filename = imageUrl.replace('/uploads/', '')
+
+      await uploadAPI.deleteImage(filename)
+
+      setFormData((prev) => ({
+        ...prev,
+        gallery: prev.gallery.filter((_, i) => i !== index),
+      }))
+
+      setSuccess('Image removed successfully')
+      setTimeout(() => setSuccess(''), 3000)
+    } catch (err) {
+      setError('Failed to remove image: ' + err.message)
+      console.error(err)
+    }
   }
 
   const handleSubmit = async () => {
@@ -78,6 +126,7 @@ export default function AdminProductsEdit() {
         category: '',
         stock: '',
         image: '',
+        gallery: [],
       })
       setEditingId(null)
       setShowForm(false)
@@ -96,6 +145,7 @@ export default function AdminProductsEdit() {
       category: product.category,
       stock: product.stock || 0,
       image: product.image || '',
+      gallery: product.gallery || [],
     })
     setEditingId(product._id)
     setShowForm(true)
@@ -250,6 +300,67 @@ export default function AdminProductsEdit() {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="Enter image URL"
                 />
+              </div>
+
+              {/* Product Gallery Upload */}
+              <div className="mb-6">
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Product Gallery (Multiple Images)
+                </label>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors">
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={handleGalleryUpload}
+                    disabled={uploadingGallery}
+                    className="hidden"
+                    id="gallery-upload"
+                  />
+                  <label
+                    htmlFor="gallery-upload"
+                    className={`cursor-pointer block ${uploadingGallery ? 'opacity-50' : ''}`}
+                  >
+                    {uploadingGallery ? (
+                      <>
+                        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-2"></div>
+                        <p className="text-gray-600">Uploading images...</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-lg font-semibold text-gray-700 mb-1">📸 Click to upload or drag images</p>
+                        <p className="text-sm text-gray-500">PNG, JPG, WebP, GIF (max 5MB each)</p>
+                      </>
+                    )}
+                  </label>
+                </div>
+
+                {/* Display uploaded gallery images */}
+                {formData.gallery && formData.gallery.length > 0 && (
+                  <div className="mt-4">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                      Uploaded Images ({formData.gallery.length})
+                    </h4>
+                    <div className="grid grid-cols-4 gap-4">
+                      {formData.gallery.map((imageUrl, index) => (
+                        <div key={index} className="relative group">
+                          <img
+                            src={imageUrl}
+                            alt={`Gallery ${index + 1}`}
+                            className="w-full h-24 object-cover rounded-lg border border-gray-300"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveGalleryImage(index)}
+                            className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex gap-4">
