@@ -21,6 +21,7 @@ import AdminProductForm from './pages/AdminProductForm'
 import AdminOrders from './pages/AdminOrders'
 import AdminContent from './pages/AdminContent'
 import AdminProductsEdit from './pages/AdminProductsEdit'
+import AdminVariants from './pages/AdminVariants'
 import { CartProvider } from './context/CartContext'
 import { WishlistProvider } from './context/WishlistContext'
 import { ReviewProvider } from './context/ReviewContext'
@@ -102,6 +103,14 @@ export default function App() {
           element={
             <ProtectedRoute requireAdmin={false}>
               <AdminProductsEdit />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/variants"
+          element={
+            <ProtectedRoute requireAdmin={false}>
+              <AdminVariants />
             </ProtectedRoute>
           }
         />

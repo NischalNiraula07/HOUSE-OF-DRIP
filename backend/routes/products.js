@@ -102,6 +102,10 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Mount variants sub-router BEFORE the '/:id' route to prevent route conflicts
+const variantsRouter = require('./variants');
+router.use('/:productId/variants', variantsRouter);
+
 // Get single product by ID
 router.get('/:id', async (req, res) => {
   try {

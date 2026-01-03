@@ -1,5 +1,46 @@
 const mongoose = require('mongoose');
 
+// Variant schema for size/color combinations
+const variantSchema = new mongoose.Schema(
+  {
+    sku: {
+      type: String,
+      unique: true,
+      sparse: true,
+      description: 'Stock Keeping Unit - unique identifier for variant'
+    },
+    size: {
+      type: String,
+      required: [true, 'Please provide variant size'],
+      index: true
+    },
+    color: {
+      type: String,
+      required: [true, 'Please provide variant color'],
+      index: true
+    },
+    stock: {
+      type: Number,
+      required: [true, 'Please provide variant stock'],
+      default: 0,
+      min: [0, 'Stock cannot be negative']
+    },
+    price: {
+      type: Number,
+      description: 'Optional: Override product price for this variant'
+    },
+    image: {
+      type: String,
+      description: 'Optional: Variant-specific image URL'
+    },
+    isActive: {
+      type: Boolean,
+      default: true
+    }
+  },
+  { _id: true, timestamps: true }
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: {
@@ -45,15 +86,25 @@ const productSchema = new mongoose.Schema(
       type: Number,
       required: [true, 'Please provide stock quantity'],
       default: 0,
-      min: [0, 'Stock cannot be negative']
+      min: [0, 'Stock cannot be negative'],
+      description: 'Total stock across all variants (calculated field)'
     },
+    // Variant system
+    variants: {
+      type: [variantSchema],
+      default: [],
+      description: 'Array of size/color variants with individual stock'
+    },
+    // Legacy fields for backward compatibility
     sizes: {
       type: [String],
-      default: ['XS', 'S', 'M', 'L', 'XL', 'XXL']
+      default: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+      description: 'Available sizes (for filtering, also in variants)'
     },
     colors: {
       type: [String],
-      default: ['Black', 'White', 'Blue']
+      default: ['Black', 'White', 'Blue'],
+      description: 'Available colors (for filtering, also in variants)'
     },
     featured: {
       type: Boolean,
@@ -87,5 +138,42 @@ productSchema.pre(/^find/, function() {
   }
   this.where({ isDeleted: false });
 });
+
+// Helper method to get total stock from variants
+productSchema.methods.getTotalVariantStock = function() {
+  if (!this.variants || this.variants.length === 0) {
+    return 0;
+  }
+  return this.variants.reduce((total, variant) => total + (variant.stock || 0), 0);
+};
+
+// Helper method to check if specific variant is in stock
+productSchema.methods.checkVariantStock = function(size, color) {
+  const variant = this.variants.find(v => v.size === size && v.color === color && v.isActive);
+  return variant ? variant.stock > 0 : false;
+};
+
+// Helper method to get variant by size and color
+productSchema.methods.getVariant = function(size, color) {
+  return this.variants.find(v => v.size === size && v.color === color && v.isActive);
+};
+
+// Helper method to get available sizes for a color
+productSchema.methods.getAvailableSizesForColor = function(color) {
+  return [...new Set(
+    this.variants
+      .filter(v => v.color === color && v.stock > 0 && v.isActive)
+      .map(v => v.size)
+  )];
+};
+
+// Helper method to get available colors for a size
+productSchema.methods.getAvailableColorsForSize = function(size) {
+  return [...new Set(
+    this.variants
+      .filter(v => v.size === size && v.stock > 0 && v.isActive)
+      .map(v => v.color)
+  )];
+};
 
 module.exports = mongoose.model('Product', productSchema);

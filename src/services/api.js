@@ -67,6 +67,8 @@ export const productAPI = {
     return apiCall(`/products${query ? '?' + query : ''}`);
   },
   
+  getById: (id) => apiCall(`/products/${id}`),
+  
   getOne: (id) => apiCall(`/products/${id}`),
   
   create: (productData) => apiCall('/products', {
@@ -84,6 +86,40 @@ export const productAPI = {
   delete: (id) => apiCall(`/products/${id}`, {
     method: 'DELETE',
     requiresAuth: true,
+  }),
+
+  // Variant methods
+  getVariants: (productId) => apiCall(`/products/${productId}/variants`),
+  
+  getVariant: (productId, variantId) => apiCall(`/products/${productId}/variants/${variantId}`),
+  
+  createVariant: (productId, variantData) => apiCall(`/products/${productId}/variants`, {
+    method: 'POST',
+    body: variantData,
+    requiresAuth: true,
+  }),
+  
+  updateVariant: (productId, variantId, variantData) => apiCall(`/products/${productId}/variants/${variantId}`, {
+    method: 'PUT',
+    body: variantData,
+    requiresAuth: true,
+  }),
+  
+  deleteVariant: (productId, variantId) => apiCall(`/products/${productId}/variants/${variantId}`, {
+    method: 'DELETE',
+    requiresAuth: true,
+  }),
+  
+  batchCreateVariants: (productId, variantsData) => apiCall(`/products/${productId}/variants/batch`, {
+    method: 'POST',
+    body: { variants: variantsData },
+    requiresAuth: true,
+  }),
+  
+  checkVariantStock: (productId, sizeColor) => apiCall(`/products/${productId}/variants/check-stock`, {
+    method: 'POST',
+    body: sizeColor,
+    requiresAuth: false,
   }),
 };
 
