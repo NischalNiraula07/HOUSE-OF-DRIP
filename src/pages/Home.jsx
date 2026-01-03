@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { siteContentAPI } from '../services/api'
 
 export default function Home() {
   const navigate = useNavigate()
@@ -7,19 +8,9 @@ export default function Home() {
   const [isDragging, setIsDragging] = useState(false)
   const [startX, setStartX] = useState(0)
   const carouselRef = useRef(null)
-  const [siteContent, setSiteContent] = useState({
-    hero: {
-      title: 'Summer Collection',
-      subtitle: 'Discover vibrant colors',
-      ctaText: 'Shop Now',
-      ctaLink: '/store',
-    },
-    about: {
-      title: 'About House of Drip',
-      description: 'We create premium denim products with style and quality.',
-      mission: 'Our mission is to deliver the best denim experience.',
-    },
-  })
+  const [siteContent, setSiteContent] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   const slides = [
     { id: 1, color: 'from-red-400 to-pink-500', title: 'Summer Collection', subtitle: 'Discover vibrant colors' },
@@ -28,17 +19,23 @@ export default function Home() {
     { id: 4, color: 'from-emerald-400 to-teal-500', title: 'New Arrivals', subtitle: 'Fresh stock in' },
   ]
 
-  // Load dynamic content from localStorage
+  // Load dynamic content from API
   useEffect(() => {
-    const savedContent = localStorage.getItem('siteContent')
-    if (savedContent) {
+    const loadContent = async () => {
       try {
-        const content = JSON.parse(savedContent)
-        setSiteContent(content)
+        setLoading(true)
+        setError(null)
+        const response = await siteContentAPI.getAll()
+        setSiteContent(response.data)
       } catch (err) {
         console.error('Error loading site content:', err)
+        setError(err.message)
+      } finally {
+        setLoading(false)
       }
     }
+
+    loadContent()
   }, [])
 
   // Auto-change slides
@@ -87,20 +84,49 @@ export default function Home() {
 
   return (
     <div className="bg-white">
-      {/* Hero Section with Dynamic Content */}
-      <div className="pt-20 relative h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black overflow-hidden flex items-center">
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage:
-              'url(data:image/svg+xml,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%23ffffff" fill-opacity="0.1"><path d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/></g></g></svg>)',
-          }}
-        ></div>
-        <div className="relative max-w-7xl mx-auto px-6 text-center">
-          <h1 className="text-7xl font-bold text-white mb-6">{siteContent.hero.title}</h1>
-          <p className="text-2xl text-gray-300 font-light mb-8">{siteContent.hero.subtitle}</p>
-          <button
-            onClick={() => navigate(siteContent.hero.ctaLink)}
+      {/* Loading State */}
+      {loading && (
+        <div className="flex items-center justify-center h-screen">
+          <div className="text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <p className="mt-4 text-gray-600">Loading content...</p>
+          </div>
+        </div>
+      )}
+
+      {/* Error State */}
+      {error && !loading && (
+        <div className="pt-20 bg-gradient-to-br from-gray-900 via-gray-800 to-black h-screen flex items-center justify-center">
+          <div className="text-center text-white">
+            <p className="text-xl mb-4">Failed to load content</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Content */}
+      {!loading && !error && siteContent && (
+        <>
+          {/* Hero Section with Dynamic Content */}
+          <div className="pt-20 relative h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black overflow-hidden flex items-center">
+            <div
+              className="absolute inset-0 opacity-10"
+              style={{
+                backgroundImage:
+                  'url(data:image/svg+xml,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%23ffffff" fill-opacity="0.1"><path d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/></g></g></svg>)',
+              }}
+            ></div>
+            <div className="relative max-w-7xl mx-auto px-6 text-center">
+              <h1 className="text-7xl font-bold text-white mb-6">{siteContent.hero.title}</h1>
+              <p className="text-2xl text-gray-300 font-light mb-8">{siteContent.hero.subtitle}</p>
+              <button
+                onClick={() => navigate(siteContent.hero.ctaLink)}
+
             className="bg-white text-black px-10 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition-all shadow-lg hover:shadow-xl"
           >
             {siteContent.hero.ctaText}
@@ -195,6 +221,8 @@ export default function Home() {
 
       {/* Spacer */}
       <div className="h-5"></div>
+        </>
+      )}
     </div>
   )
 }

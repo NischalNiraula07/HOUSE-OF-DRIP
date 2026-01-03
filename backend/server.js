@@ -12,6 +12,7 @@ const { sendSuccess, sendError } = require('./utils/responseHandler');
 const productRoutes = require('./routes/products');
 const authRoutes = require('./routes/auth');
 const orderRoutes = require('./routes/orders');
+const siteContentRoutes = require('./routes/siteContent');
 
 // Load environment variables
 dotenv.config();
@@ -68,6 +69,7 @@ app.use(cacheHeaders);
 app.use('/api/auth', authRoutes);
 app.use('/api/products', apiRateLimit, productRoutes);
 app.use('/api/orders', apiRateLimit, verifyToken, orderRoutes);
+app.use('/api/site-content', siteContentRoutes);
 
 // Basic Health Check Route
 app.get('/api/health', (req, res) => {

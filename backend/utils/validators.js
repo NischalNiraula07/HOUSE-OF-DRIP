@@ -95,9 +95,46 @@ const validateOrderInput = (data) => {
   };
 };
 
+const validateSiteContent = (data) => {
+  const errors = [];
+
+  if (data.hero) {
+    if (data.hero.title && data.hero.title.length > 200) {
+      errors.push('Hero title cannot exceed 200 characters');
+    }
+    if (data.hero.subtitle && data.hero.subtitle.length > 300) {
+      errors.push('Hero subtitle cannot exceed 300 characters');
+    }
+  }
+
+  if (data.about) {
+    if (data.about.title && data.about.title.length > 200) {
+      errors.push('About title cannot exceed 200 characters');
+    }
+    if (data.about.description && data.about.description.length > 1000) {
+      errors.push('About description cannot exceed 1000 characters');
+    }
+    if (data.about.mission && data.about.mission.length > 500) {
+      errors.push('About mission cannot exceed 500 characters');
+    }
+  }
+
+  if (data.footer) {
+    if (data.footer.email && !validateEmail(data.footer.email)) {
+      errors.push('Footer email is invalid');
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors
+  };
+};
+
 module.exports = {
   validateEmail,
   validatePassword,
   validateProductInput,
-  validateOrderInput
+  validateOrderInput,
+  validateSiteContent
 };

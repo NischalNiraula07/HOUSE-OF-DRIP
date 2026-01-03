@@ -98,5 +98,29 @@ export const orderAPI = {
   getAll: () => apiCall('/orders', { requiresAuth: true }),
 };
 
+// Site Content endpoints
+export const siteContentAPI = {
+  getAll: () => apiCall('/site-content'),
+  
+  getSection: (section) => apiCall(`/site-content/${section}`),
+  
+  updateAll: (contentData) => apiCall('/site-content', {
+    method: 'PUT',
+    body: contentData,
+    requiresAuth: true,
+  }),
+  
+  updateSection: (section, sectionData) => apiCall(`/site-content/${section}`, {
+    method: 'PATCH',
+    body: sectionData,
+    requiresAuth: true,
+  }),
+  
+  resetSection: (section) => apiCall(`/site-content/reset/${section}`, {
+    method: 'POST',
+    requiresAuth: true,
+  }),
+};
+
 // Health check
 export const healthCheck = () => apiCall('/health');
