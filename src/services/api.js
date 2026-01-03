@@ -289,6 +289,47 @@ export const importAPI = {
   },
 };
 
+// Category endpoints
+export const categoryAPI = {
+  getAll: (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    return apiCall(`/categories${queryString ? '?' + queryString : ''}`, {
+      method: 'GET',
+    });
+  },
+
+  getActive: () => apiCall('/categories/active', {
+    method: 'GET',
+  }),
+
+  getBySlug: (slug) => apiCall(`/categories/${slug}`, {
+    method: 'GET',
+  }),
+
+  create: (categoryData) => apiCall('/categories', {
+    method: 'POST',
+    body: categoryData,
+    requiresAuth: true,
+  }),
+
+  update: (slug, categoryData) => apiCall(`/categories/${slug}`, {
+    method: 'PUT',
+    body: categoryData,
+    requiresAuth: true,
+  }),
+
+  delete: (slug) => apiCall(`/categories/${slug}`, {
+    method: 'DELETE',
+    requiresAuth: true,
+  }),
+
+  reorder: (categories) => apiCall('/categories/reorder', {
+    method: 'POST',
+    body: categories,
+    requiresAuth: true,
+  }),
+};
+
 // Health check
 export const healthCheck = () => apiCall('/health');
 

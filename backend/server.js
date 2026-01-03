@@ -15,6 +15,7 @@ const orderRoutes = require('./routes/orders');
 const siteContentRoutes = require('./routes/siteContent');
 const uploadRoutes = require('./routes/upload');
 const importRoutes = require('./routes/import');
+const categoryRoutes = require('./routes/categories');
 
 // Load environment variables
 dotenv.config();
@@ -72,6 +73,7 @@ app.use(cacheHeaders);
 
 // API Routes with rate limiting
 app.use('/api/auth', authRoutes);
+app.use('/api/categories', categoryRoutes);
 app.use('/api/products', apiRateLimit, productRoutes);
 app.use('/api/orders', apiRateLimit, verifyToken, orderRoutes);
 app.use('/api/site-content', siteContentRoutes);
