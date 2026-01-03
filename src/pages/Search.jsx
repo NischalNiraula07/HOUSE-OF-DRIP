@@ -1,17 +1,7 @@
 import { useState, useContext, useEffect } from 'react'
 import { CartContext } from '../context/CartContext'
 import { Link, useSearchParams } from 'react-router-dom'
-
-const PRODUCTS = [
-  { id: 1, name: 'Classic Blue Denim', price: 79.99, category: 'jeans', image: '👖', rating: 4.8 },
-  { id: 2, name: 'Dark Indigo Jeans', price: 89.99, category: 'jeans', image: '👖', rating: 4.5 },
-  { id: 3, name: 'Slim Fit Denim', price: 84.99, category: 'jeans', image: '👖', rating: 4.9 },
-  { id: 4, name: 'Distressed Denim', price: 94.99, category: 'jackets', image: '🧥', rating: 4.6 },
-  { id: 5, name: 'Light Wash Jeans', price: 74.99, category: 'jeans', image: '👖', rating: 4.4 },
-  { id: 6, name: 'Premium Denim Jacket', price: 129.99, category: 'jackets', image: '🧥', rating: 5.0 },
-  { id: 7, name: 'Black Denim Jeans', price: 82.99, category: 'jeans', image: '👖', rating: 4.7 },
-  { id: 8, name: 'Raw Denim', price: 99.99, category: 'jeans', image: '👖', rating: 4.8 },
-]
+import { productAPI } from '../services/api'
 
 export default function Search() {
   const { addToCart } = useContext(CartContext)
@@ -22,6 +12,33 @@ export default function Search() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [sortBy, setSortBy] = useState('popular')
   const [toast, setToast] = useState(null)
+  const [allProducts, setAllProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [categories, setCategories] = useState(['jeans', 'jackets', 'shirts', 'accessories'])
+
+  // Fetch products from API
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true)
+        const response = await productAPI.getAll()
+        setAllProducts(response.data || [])
+        
+        // Extract unique categories
+        const cats = [...new Set((response.data || []).map((p) => p.category))].sort()
+        if (cats.length > 0) {
+          setCategories(cats)
+        }
+      } catch (error) {
+        console.error('Failed to fetch products:', error)
+        setAllProducts([])
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchProducts()
+  }, [])
 
   useEffect(() => {
     setSearchQuery(queryParam)
@@ -33,7 +50,7 @@ export default function Search() {
     setTimeout(() => setToast(null), 1500)
   }
 
-  const filteredProducts = PRODUCTS.filter((product) => {
+  const filteredProducts = allProducts.filter((product) => {
     const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase())
     const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1]
     const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory
@@ -80,7 +97,17 @@ export default function Search() {
               <div className="bg-white/5 backdrop-blur-md border border-white/20 rounded-2xl p-6">
                 <h3 className="text-xl font-bold mb-4 text-black">Category</h3>
                 <div className="space-y-2">
-                  {['all', 'jeans', 'jackets'].map((cat) => (
+                  <button
+                    onClick={() => setSelectedCategory('all')}
+                    className={`w-full text-left px-4 py-2 rounded-lg transition-all ${
+                      selectedCategory === 'all'
+                        ? 'bg-black text-white'
+                        : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
+                    }`}
+                  >
+                    All Products
+                  </button>
+                  {categories.map((cat) => (
                     <button
                       key={cat}
                       onClick={() => setSelectedCategory(cat)}
@@ -90,7 +117,7 @@ export default function Search() {
                           : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
                       }`}
                     >
-                      {cat === 'all' ? 'All Products' : cat}
+                      {cat}
                     </button>
                   ))}
                 </div>
@@ -150,14 +177,14 @@ export default function Search() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProducts.map((product) => (
-                  <div key={product.id} className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl overflow-hidden hover:shadow-xl transition-all hover:scale-105 duration-300">
-                    <Link to={`/product/${product.id}`} className="block">
+                  <div key={product._id} className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl overflow-hidden hover:shadow-xl transition-all hover:scale-105 duration-300">
+                    <Link to={`/product/${product._id}`} className="block">
                       <div className="bg-gradient-to-br from-blue-400 to-purple-500 h-64 flex items-center justify-center text-7xl hover:scale-110 transition-transform">
                         {product.image}
                       </div>
                     </Link>
                     <div className="p-6">
-                      <Link to={`/product/${product.id}`} className="block">
+                      <Link to={`/product/${product._id}`} className="block">
                         <h3 className="text-xl font-bold mb-2 hover:text-blue-600 transition-colors">{product.name}</h3>
                       </Link>
                       <div className="flex items-center gap-2 mb-4">

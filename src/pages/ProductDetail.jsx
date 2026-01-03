@@ -1,37 +1,67 @@
-import { useContext, useState } from 'react'
+import { useContext, useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { CartContext } from '../context/CartContext'
 import { WishlistContext } from '../context/WishlistContext'
+import { productAPI } from '../services/api'
 import Reviews from '../components/Reviews'
-
-const PRODUCTS = [
-  { id: 1, name: 'Classic Blue Denim', price: 79.99, category: 'jeans', image: '👖', rating: 4.8, description: 'Premium quality blue denim jeans with perfect fit and comfort.', sizes: ['XS', 'S', 'M', 'L', 'XL'] },
-  { id: 2, name: 'Dark Indigo Jeans', price: 89.99, category: 'jeans', image: '👖', rating: 4.5, description: 'Deep indigo denim with classic styling and durability.', sizes: ['S', 'M', 'L', 'XL', 'XXL'] },
-  { id: 3, name: 'Slim Fit Denim', price: 84.99, category: 'jeans', image: '👖', rating: 4.9, description: 'Stylish slim fit denim perfect for a modern look.', sizes: ['XS', 'S', 'M', 'L'] },
-  { id: 4, name: 'Distressed Denim', price: 94.99, category: 'jackets', image: '🧥', rating: 4.6, description: 'Trendy distressed denim jacket with vintage appeal.', sizes: ['S', 'M', 'L', 'XL'] },
-  { id: 5, name: 'Light Wash Jeans', price: 74.99, category: 'jeans', image: '👖', rating: 4.4, description: 'Comfortable light wash denim for everyday wear.', sizes: ['XS', 'S', 'M', 'L', 'XL'] },
-  { id: 6, name: 'Premium Denim Jacket', price: 129.99, category: 'jackets', image: '🧥', rating: 5.0, description: 'High-end denim jacket crafted with premium materials.', sizes: ['S', 'M', 'L', 'XL'] },
-  { id: 7, name: 'Black Denim Jeans', price: 82.99, category: 'jeans', image: '👖', rating: 4.7, description: 'Classic black denim with timeless style.', sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
-  { id: 8, name: 'Raw Denim', price: 99.99, category: 'jeans', image: '👖', rating: 4.8, description: 'Authentic raw denim that develops unique character over time.', sizes: ['S', 'M', 'L', 'XL'] },
-]
 
 export default function ProductDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { addToCart } = useContext(CartContext)
   const { addToWishlist, removeFromWishlist, isInWishlist } = useContext(WishlistContext)
+  const [product, setProduct] = useState(null)
+  const [relatedProducts, setRelatedProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [selectedSize, setSelectedSize] = useState(null)
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
   const [isWishlisted, setIsWishlisted] = useState(false)
 
-  const product = PRODUCTS.find((p) => p.id === parseInt(id))
+  // Fetch product and related products on mount
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        setLoading(true)
+        const response = await productAPI.getOne(id)
+        const prod = response.product || response
+        setProduct(prod)
+        
+        // Fetch all products to get related ones
+        const allResponse = await productAPI.getAll()
+        const allProducts = allResponse.data || []
+        const related = allProducts
+          .filter((p) => p.category === prod.category && p._id !== prod._id)
+          .slice(0, 4)
+        setRelatedProducts(related)
+        setError(null)
+      } catch (err) {
+        setError('Failed to load product')
+        console.error(err)
+      } finally {
+        setLoading(false)
+      }
+    }
 
-  if (!product) {
+    fetchProduct()
+  }, [id])
+
+  if (loading) {
     return (
       <div className="pt-20 pb-12">
         <div className="max-w-7xl mx-auto px-6 py-12 text-center">
-          <h2 className="text-3xl font-bold text-gray-800 mb-4">Product not found</h2>
+          <p className="text-gray-600">Loading product...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error || !product) {
+    return (
+      <div className="pt-20 pb-12">
+        <div className="max-w-7xl mx-auto px-6 py-12 text-center">
+          <h2 className="text-3xl font-bold text-gray-800 mb-4">{error || 'Product not found'}</h2>
           <Link
             to="/store"
             className="inline-block bg-black text-white px-8 py-3 rounded-lg hover:bg-gray-800 transition-colors font-semibold"
@@ -101,7 +131,7 @@ export default function ProductDetail() {
             <div className="mb-6">
               <h3 className="text-xl font-bold mb-4 text-black">Select Size</h3>
               <div className="grid grid-cols-4 gap-3">
-                {product.sizes.map((size) => (
+                {(product.sizes || ['XS', 'S', 'M', 'L', 'XL']).map((size) => (
                   <button
                     key={size}
                     onClick={() => setSelectedSize(size)}
@@ -149,7 +179,7 @@ export default function ProductDetail() {
             <button
               onClick={() => {
                 if (isWishlisted) {
-                  removeFromWishlist(product.id)
+                  removeFromWishlist(product._id)
                   setIsWishlisted(false)
                 } else {
                   addToWishlist(product)
@@ -196,31 +226,29 @@ export default function ProductDetail() {
         <div className="mt-16">
           <h3 className="text-3xl font-bold mb-8 text-black">Related Products</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id)
-              .slice(0, 4)
-              .map((relatedProduct) => (
-                <Link
-                  key={relatedProduct.id}
-                  to={`/product/${relatedProduct.id}`}
-                  className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl overflow-hidden hover:shadow-xl transition-all hover:scale-105 duration-300"
-                >
-                  <div className="bg-gradient-to-br from-blue-400 to-purple-500 h-48 flex items-center justify-center text-6xl">
-                    {relatedProduct.image}
+            {relatedProducts.map((relatedProduct) => (
+              <Link
+                key={relatedProduct._id}
+                to={`/product/${relatedProduct._id}`}
+                className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl overflow-hidden hover:shadow-xl transition-all hover:scale-105 duration-300"
+              >
+                <div className="bg-gradient-to-br from-blue-400 to-purple-500 h-48 flex items-center justify-center text-6xl">
+                  {relatedProduct.image}
+                </div>
+                <div className="p-4">
+                  <h4 className="font-bold text-black mb-2">{relatedProduct.name}</h4>
+                  <div className="flex justify-between items-center">
+                    <span className="text-lg font-bold text-black">${relatedProduct.price}</span>
+                    <span className="text-yellow-400">★ {relatedProduct.rating}</span>
                   </div>
-                  <div className="p-4">
-                    <h4 className="font-bold text-black mb-2">{relatedProduct.name}</h4>
-                    <div className="flex justify-between items-center">
-                      <span className="text-lg font-bold text-black">${relatedProduct.price}</span>
-                      <span className="text-yellow-400">★ {relatedProduct.rating}</span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
 
         {/* Reviews Section */}
-        <Reviews productId={product.id} productName={product.name} />
+        <Reviews productId={product._id} productName={product.name} />
       </div>
     </div>
   )

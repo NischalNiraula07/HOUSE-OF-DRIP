@@ -2,31 +2,51 @@ import { useState, useContext, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { CartContext } from '../context/CartContext'
 import ProductFilter from '../components/ProductFilter'
+import { productAPI } from '../services/api'
 
 export default function Store() {
   const { cart, addToCart, removeFromCart } = useContext(CartContext)
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
   const [showCart, setShowCart] = useState(false)
   const [toast, setToast] = useState(null)
   const [filters, setFilters] = useState({
     category: 'all',
-    priceRange: [0, 200],
+    priceRange: [0, 500],
     sortBy: 'popular'
   })
 
-  const products = [
-    { id: 1, name: 'Classic Blue Denim', price: 79.99, category: 'jeans', image: '👖', rating: 4.8 },
-    { id: 2, name: 'Dark Indigo Jeans', price: 89.99, category: 'jeans', image: '👖', rating: 4.5 },
-    { id: 3, name: 'Slim Fit Denim', price: 84.99, category: 'jeans', image: '👖', rating: 4.9 },
-    { id: 4, name: 'Distressed Denim', price: 94.99, category: 'jackets', image: '🧥', rating: 4.6 },
-    { id: 5, name: 'Light Wash Jeans', price: 74.99, category: 'jeans', image: '👖', rating: 4.4 },
-    { id: 6, name: 'Premium Denim Jacket', price: 129.99, category: 'jackets', image: '🧥', rating: 5.0 },
-    { id: 7, name: 'Black Denim Jeans', price: 82.99, category: 'jeans', image: '👖', rating: 4.7 },
-    { id: 8, name: 'Raw Denim', price: 99.99, category: 'jeans', image: '👖', rating: 4.8 },
-  ]
-
+  // Fetch products from API
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true)
+        const response = await productAPI.getAll()
+        setProducts(response.data || [])
+      } catch (error) {
+        console.error('Failed to fetch products:', error)
+        setProducts([])
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchProducts()
+  }, [])
   const handleFilterChange = (newFilters) => {
     setFilters(newFilters)
   }
+
+  const addToCartHandler = (product) => {
+    addToCart(product)
+    setToast(`${product.name} added to cart!`)
+    setTimeout(() => setToast(null), 3000)
+  }
+
+  const removeFromCartHandler = (index) => {
+    removeFromCart(index)
+  }
+
+  const totalPrice = cart.reduce((sum, item) => sum + item.price, 0)
 
   const filteredProducts = products
     .filter(p => {
@@ -98,25 +118,27 @@ export default function Store() {
                   </h2>
                   {filteredProducts.length === 0 ? (
                     <p className="text-center text-gray-600 py-12 text-lg">No products found matching your filters</p>
+                  ) : loading ? (
+                    <p className="text-center text-gray-600 py-12">Loading products...</p>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {filteredProducts.map(product => (
                       <div
-                        key={product.id}
+                        key={product._id || product.id}
                         className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl overflow-hidden hover:shadow-xl transition-all hover:scale-105 duration-300"
                       >
-                        <Link to={`/product/${product.id}`} className="block">
+                        <Link to={`/product/${product._id || product.id}`} className="block">
                           <div className="bg-gradient-to-br from-blue-400 to-purple-500 h-64 flex items-center justify-center text-7xl hover:scale-110 transition-transform">
-                            {product.image}
+                            {product.image || '👕'}
                           </div>
                         </Link>
                         <div className="p-6">
-                          <Link to={`/product/${product.id}`} className="block hover:text-blue-600 transition-colors">
+                          <Link to={`/product/${product._id || product.id}`} className="block hover:text-blue-600 transition-colors">
                             <h3 className="text-xl font-bold mb-2">{product.name}</h3>
                           </Link>
                           <div className="flex items-center gap-2 mb-4">
                             <span className="text-yellow-400">★</span>
-                            <span className="text-sm font-semibold">{product.rating}</span>
+                            <span className="text-sm font-semibold">{product.rating || 'N/A'}</span>
                           </div>
                           <div className="flex justify-between items-center mb-4">
                             <span className="text-2xl font-bold text-black">${product.price}</span>
@@ -129,7 +151,7 @@ export default function Store() {
                               Add to Cart
                             </button>
                             <Link
-                              to={`/product/${product.id}`}
+                              to={`/product/${product._id || product.id}`}
                               className="block w-full bg-white/20 text-black py-2 rounded-lg hover:bg-white/30 transition-colors font-semibold text-center"
                             >
                               View Details

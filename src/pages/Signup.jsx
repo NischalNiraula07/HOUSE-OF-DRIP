@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 export default function Signup() {
   const [formData, setFormData] = useState({
@@ -11,6 +12,7 @@ export default function Signup() {
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
+  const { register } = useAuth()
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -20,7 +22,7 @@ export default function Signup() {
     }))
   }
 
-  const handleSignup = (e) => {
+  const handleSignup = async (e) => {
     e.preventDefault()
     setError('')
 
@@ -46,12 +48,14 @@ export default function Signup() {
 
     setIsLoading(true)
 
-    // Simulate signup
-    setTimeout(() => {
-      localStorage.setItem('user', JSON.stringify({ email: formData.email, name: formData.name }))
-      setIsLoading(false)
+    try {
+      await register(formData.name, formData.email, formData.password)
       navigate('/')
-    }, 500)
+    } catch (err) {
+      setError(err.message || 'Signup failed. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (

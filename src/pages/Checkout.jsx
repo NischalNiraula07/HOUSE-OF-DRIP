@@ -1,25 +1,28 @@
 import { useContext, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { CartContext } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
+import { orderAPI } from '../services/api'
 
 export default function Checkout() {
   const navigate = useNavigate()
+  const { user, loading: authLoading } = useAuth()
   const { cart, clearCart } = useContext(CartContext)
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
-    email: '',
+    email: user?.email || '',
     phone: '',
     address: '',
     city: '',
     state: '',
     zipCode: '',
-    cardName: '',
-    cardNumber: '',
-    expiry: '',
-    cvv: '',
+    paymentMethod: 'credit_card',
   })
   const [orderPlaced, setOrderPlaced] = useState(false)
+  const [error, setError] = useState(null)
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [orderId, setOrderId] = useState(null)
 
   const subtotal = cart.reduce((sum, item) => sum + item.price, 0)
   const tax = subtotal * 0.1
@@ -33,17 +36,55 @@ export default function Checkout() {
     }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!formData.firstName || !formData.email || !formData.address || !formData.cardNumber) {
-      alert('Please fill in all required fields')
+    setError(null)
+    
+    if (!formData.firstName || !formData.email || !formData.address) {
+      setError('Please fill in all required fields')
       return
     }
-    setOrderPlaced(true)
-    clearCart()
-    setTimeout(() => {
-      navigate('/store')
-    }, 3000)
+
+    setIsProcessing(true)
+    try {
+      // Create order via API
+      const orderData = {
+        items: cart.map((item) => ({
+          productId: item._id || item.id,
+          name: item.name,
+          price: item.price,
+          quantity: 1,
+          size: item.size,
+        })),
+        shippingAddress: {
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          phone: formData.phone,
+          address: formData.address,
+          city: formData.city,
+          state: formData.state,
+          zipCode: formData.zipCode,
+        },
+        paymentMethod: formData.paymentMethod,
+        totalAmount: subtotal + tax,
+      }
+
+      const response = await orderAPI.create(orderData)
+      
+      setOrderPlaced(true)
+      setOrderId(response.orderId || response.order?._id)
+      clearCart()
+      
+      setTimeout(() => {
+        navigate('/store')
+      }, 3000)
+    } catch (err) {
+      setError(err.message || 'Failed to place order. Please try again.')
+      console.error(err)
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
   if (cart.length === 0 && !orderPlaced) {
@@ -72,9 +113,27 @@ export default function Checkout() {
             </svg>
             <h2 className="text-3xl font-bold text-green-700 mb-2">Order Confirmed!</h2>
             <p className="text-gray-600 mb-4">Thank you for your purchase. Your order has been placed successfully.</p>
-            <p className="text-sm text-gray-500 mb-6">Order ID: #{Math.random().toString(36).substr(2, 9).toUpperCase()}</p>
+            <p className="text-sm text-gray-500 mb-6">Order ID: #{orderId ? orderId.substring(0, 8).toUpperCase() : 'PENDING'}</p>
             <p className="text-gray-600">Redirecting to store in 3 seconds...</p>
           </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Check if user is logged in
+  if (!authLoading && !user) {
+    return (
+      <div className="pt-20 pb-12">
+        <div className="max-w-2xl mx-auto px-6 py-12 text-center">
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">Login Required</h2>
+          <p className="text-gray-600 mb-6">Please log in to proceed with checkout</p>
+          <Link
+            to="/login"
+            className="inline-block bg-black text-white px-8 py-3 rounded-lg hover:bg-gray-800 transition-colors font-semibold"
+          >
+            Go to Login
+          </Link>
         </div>
       </div>
     )
@@ -168,50 +227,36 @@ export default function Checkout() {
               <div className="bg-white/5 backdrop-blur-md border border-white/20 rounded-2xl p-6">
                 <h3 className="text-2xl font-bold mb-6 text-black">Payment Information</h3>
                 <div className="space-y-4">
-                  <input
-                    type="text"
-                    name="cardName"
-                    placeholder="Cardholder Name *"
-                    value={formData.cardName}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                  />
-                  <input
-                    type="text"
-                    name="cardNumber"
-                    placeholder="Card Number (16 digits) *"
-                    value={formData.cardNumber}
-                    onChange={handleInputChange}
-                    maxLength="16"
-                    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                  />
-                  <div className="grid grid-cols-2 gap-4">
-                    <input
-                      type="text"
-                      name="expiry"
-                      placeholder="MM/YY"
-                      value={formData.expiry}
+                  <div>
+                    <label className="block text-black font-semibold mb-2">Payment Method</label>
+                    <select
+                      name="paymentMethod"
+                      value={formData.paymentMethod}
                       onChange={handleInputChange}
-                      className="px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                    />
-                    <input
-                      type="text"
-                      name="cvv"
-                      placeholder="CVV"
-                      value={formData.cvv}
-                      onChange={handleInputChange}
-                      maxLength="3"
-                      className="px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                    />
+                      className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-black focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    >
+                      <option value="credit_card">Credit Card</option>
+                      <option value="debit_card">Debit Card</option>
+                      <option value="paypal">PayPal</option>
+                      <option value="stripe">Stripe</option>
+                    </select>
                   </div>
+                  <p className="text-sm text-gray-600">Your payment will be securely processed. We do not store your payment information.</p>
                 </div>
               </div>
 
+              {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+                  {error}
+                </div>
+              )}
+
               <button
                 type="submit"
-                className="w-full bg-black text-white py-4 rounded-lg hover:bg-gray-800 transition-colors font-bold text-lg"
+                disabled={isProcessing}
+                className="w-full bg-black text-white py-4 rounded-lg hover:bg-gray-800 transition-colors font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Place Order
+                {isProcessing ? 'Processing Order...' : 'Place Order'}
               </button>
             </form>
           </div>

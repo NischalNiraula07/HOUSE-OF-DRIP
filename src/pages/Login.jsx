@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -7,8 +8,9 @@ export default function Login() {
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
+  const { login } = useAuth()
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault()
     setError('')
     
@@ -24,12 +26,14 @@ export default function Login() {
 
     setIsLoading(true)
     
-    // Simulate login
-    setTimeout(() => {
-      localStorage.setItem('user', JSON.stringify({ email, name: email.split('@')[0] }))
-      setIsLoading(false)
+    try {
+      await login(email, password)
       navigate('/')
-    }, 500)
+    } catch (err) {
+      setError(err.message || 'Login failed. Please check your credentials.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (

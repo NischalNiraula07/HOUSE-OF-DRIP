@@ -17,6 +17,7 @@ import NotFound from './pages/NotFound'
 import { CartProvider } from './context/CartContext'
 import { WishlistProvider } from './context/WishlistContext'
 import { ReviewProvider } from './context/ReviewContext'
+import { AuthProvider } from './context/AuthContext'
 
 export default function App() {
   const [currentSlide, setCurrentSlide] = useState(0)
@@ -80,10 +81,11 @@ export default function App() {
     }
   }
   return (
-    <CartProvider>
-      <WishlistProvider>
-        <ReviewProvider>
-          <Router>
+    <AuthProvider>
+      <CartProvider>
+        <WishlistProvider>
+          <ReviewProvider>
+            <Router>
           <Navbar />
           <Routes>
         <Route path="/" element={
@@ -317,8 +319,9 @@ export default function App() {
       </Routes>
       <Footer />
       </Router>
-      </ReviewProvider>
-      </WishlistProvider>
-    </CartProvider>
+          </ReviewProvider>
+        </WishlistProvider>
+      </CartProvider>
+    </AuthProvider>
   )
 }
