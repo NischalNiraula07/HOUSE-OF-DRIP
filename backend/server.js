@@ -16,6 +16,7 @@ const siteContentRoutes = require('./routes/siteContent');
 const uploadRoutes = require('./routes/upload');
 const importRoutes = require('./routes/import');
 const categoryRoutes = require('./routes/categories');
+const rbacRoutes = require('./routes/rbac');
 
 // Load environment variables
 dotenv.config();
@@ -48,6 +49,43 @@ const connectDB = async () => {
     const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/hod_website';
     await mongoose.connect(mongoURI);
     console.log('✅ MongoDB connected successfully');
+    
+    // Seed default roles
+    try {
+      const Role = require('./models/Role');
+      const User = require('./models/User');
+      await Role.seedDefaultRoles();
+      console.log('✅ Default roles seeded');
+      
+      // Assign roles to existing users without roles
+      const adminRole = await Role.findOne({ name: 'admin' });
+      if (adminRole) {
+        // Assign admin role to all users with admin role = 'admin'
+        await User.updateMany(
+          { role: 'admin', roleRef: { $exists: false } },
+          { 
+            roleRef: adminRole._id,
+            permissions: adminRole.permissions
+          }
+        );
+        
+        // Assign viewer role to regular users
+        const viewerRole = await Role.findOne({ name: 'viewer' });
+        if (viewerRole) {
+          await User.updateMany(
+            { role: 'user', roleRef: { $exists: false } },
+            { 
+              roleRef: viewerRole._id,
+              permissions: viewerRole.permissions
+            }
+          );
+        }
+        
+        console.log('✅ User roles assigned');
+      }
+    } catch (error) {
+      console.warn('⚠️ Role assignment warning:', error.message);
+    }
   } catch (error) {
     console.error('❌ MongoDB connection error:', error.message);
     process.exit(1);
@@ -79,6 +117,7 @@ app.use('/api/orders', apiRateLimit, verifyToken, orderRoutes);
 app.use('/api/site-content', siteContentRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/import', importRoutes);
+app.use('/api/rbac', verifyToken, rbacRoutes);
 
 // Basic Health Check Route
 app.get('/api/health', (req, res) => {

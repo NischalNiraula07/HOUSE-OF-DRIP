@@ -25,13 +25,8 @@ const verifyToken = async (req, res, next) => {
       });
     }
 
-    req.user = {
-      id: user._id,
-      userId: user._id,
-      email: user.email,
-      role: user.role || 'user',
-      name: user.name
-    };
+    // Store full Mongoose document to preserve instance methods
+    req.user = user;
 
     next();
   } catch (error) {
