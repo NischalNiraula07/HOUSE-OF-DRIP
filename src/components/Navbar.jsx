@@ -1,10 +1,13 @@
 import { useState, useContext, useRef, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { CartContext } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import ThemeToggle from './ThemeToggle'
+import LanguageSelector from './LanguageSelector'
 
 export default function Navbar() {
+  const { t } = useTranslation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
   const [cartHighlight, setCartHighlight] = useState(false)
@@ -66,10 +69,10 @@ export default function Navbar() {
 
           {/* Desktop Menu */}
           <div className="hidden md:flex gap-8">
-            <Link to="/store" className="text-sm text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition">Store</Link>
-            <Link to="/collections" className="text-sm text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition">Collections</Link>
-            <Link to="/about" className="text-sm text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition">About</Link>
-            <Link to="/contact" className="text-sm text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition">Contact</Link>
+            <Link to="/store" className="text-sm text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition">{t('navbar.store')}</Link>
+            <Link to="/collections" className="text-sm text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition">{t('navbar.collections')}</Link>
+            <Link to="/about" className="text-sm text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition">{t('navbar.about')}</Link>
+            <Link to="/contact" className="text-sm text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition">{t('navbar.contact')}</Link>
           </div>
 
           {/* Icons */}
@@ -77,7 +80,7 @@ export default function Navbar() {
             <form onSubmit={handleSearch} className="hidden md:flex items-center bg-white/10 border border-white/20 rounded-lg px-3 py-1.5">
               <input
                 type="text"
-                placeholder="Search..."
+                placeholder={t('navbar.search')}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="bg-transparent text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none text-sm w-32"
@@ -98,6 +101,7 @@ export default function Navbar() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
               </svg>
             </Link>
+            <LanguageSelector />
             <ThemeToggle />
             {user ? (
               <div className="relative group">
@@ -115,7 +119,7 @@ export default function Navbar() {
                     to="/admin"
                     className="block w-full text-left px-4 py-2 text-sm text-blue-600 dark:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    Admin Dashboard
+                    {t('navbar.admin')}
                   </Link>
                   <button
                     onClick={() => {
@@ -124,7 +128,7 @@ export default function Navbar() {
                     }}
                     className="w-full text-left px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-black dark:hover:text-white border-t border-gray-200 dark:border-gray-700"
                   >
-                    Logout
+                    {t('navbar.logout')}
                   </button>
                 </div>
               </div>

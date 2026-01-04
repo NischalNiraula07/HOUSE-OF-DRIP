@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next'
 import Newsletter from './Newsletter'
 
 export default function Footer() {
+  const { t } = useTranslation()
   return (
     <>
       <Newsletter />
@@ -10,41 +12,41 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
           {/* Shop */}
           <div>
-            <h3 className="text-sm font-semibold text-black dark:text-white mb-4">Shop</h3>
+            <h3 className="text-sm font-semibold text-black dark:text-white mb-4">{t('footer.shop')}</h3>
             <ul className="space-y-3">
-              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">All Collections</a></li>
-              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">New Arrivals</a></li>
-              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">Sale</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.allCollections')}</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.newArrivals')}</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.sale')}</a></li>
             </ul>
           </div>
 
           {/* Support */}
           <div>
-            <h3 className="text-sm font-semibold text-black dark:text-white mb-4">Support</h3>
+            <h3 className="text-sm font-semibold text-black dark:text-white mb-4">{t('footer.support')}</h3>
             <ul className="space-y-3">
-              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">Contact Us</a></li>
-              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">Shipping Info</a></li>
-              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">Returns</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.contactUs')}</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.shippingInfo')}</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.returns')}</a></li>
             </ul>
           </div>
 
           {/* Company */}
           <div>
-            <h3 className="text-sm font-semibold text-black mb-4">Company</h3>
+            <h3 className="text-sm font-semibold text-black dark:text-white mb-4">{t('footer.company')}</h3>
             <ul className="space-y-3">
-              <li><a href="#" className="text-sm text-gray-600 hover:text-black transition">About Us</a></li>
-              <li><a href="#" className="text-sm text-gray-600 hover:text-black transition">Careers</a></li>
-              <li><a href="#" className="text-sm text-gray-600 hover:text-black transition">Press</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.aboutUs')}</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.careers')}</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.press')}</a></li>
             </ul>
           </div>
 
           {/* Legal */}
           <div>
-            <h3 className="text-sm font-semibold text-black mb-4">Legal</h3>
+            <h3 className="text-sm font-semibold text-black dark:text-white mb-4">{t('footer.legal')}</h3>
             <ul className="space-y-3">
-              <li><a href="#" className="text-sm text-gray-600 hover:text-black transition">Privacy Policy</a></li>
-              <li><a href="#" className="text-sm text-gray-600 hover:text-black transition">Terms of Service</a></li>
-              <li><a href="#" className="text-sm text-gray-600 hover:text-black transition">Cookies</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.privacyPolicy')}</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.termsOfService')}</a></li>
+              <li><a href="#" className="text-sm text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition">{t('footer.cookies')}</a></li>
             </ul>
           </div>
         </div>
@@ -55,7 +57,7 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             {/* Copyright */}
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              © 2025 House of Drip. All rights reserved.
+              © 2025 House of Drip. {t('footer.copyright')}
             </p>
 
             {/* Social Links */}
