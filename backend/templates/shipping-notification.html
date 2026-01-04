@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: 'Arial', sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
+    .header h1 { margin: 0; font-size: 28px; }
+    .content { background: #f9f9f9; padding: 30px; border: 1px solid #ddd; }
+    .shipping-box { background: white; padding: 30px; margin: 20px 0; border-radius: 5px; }
+    .tracking-code { background: #f0f0f0; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 16px; text-align: center; margin: 15px 0; color: #667eea; }
+    .button { display: inline-block; background: #667eea; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; margin: 20px 0; }
+    .details { background: white; padding: 20px; margin: 20px 0; border-radius: 5px; }
+    .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+    .footer { background: #f0f0f0; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 8px 8px; }
+    .footer a { color: #667eea; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚚 Your Order is on the Way!</h1>
+    </div>
+    <div class="content">
+      <p>Hi {{ customerName }},</p>
+      <p>Great news! Your order has shipped and is on its way to you.</p>
+      
+      <div class="shipping-box">
+        <h3>Tracking Information</h3>
+        <div class="detail-row">
+          <span>Order Number:</span>
+          <strong>{{ orderNumber }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Tracking Number:</span>
+          <strong>{{ trackingNumber }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Estimated Delivery:</span>
+          <strong>{{ estimatedDelivery }}</strong>
+        </div>
+      </div>
+      
+      <p>You can track your package in real-time:</p>
+      <a href="{{ trackingUrl }}" class="button">Track Your Order</a>
+      
+      <div class="details">
+        <h4>What to Expect:</h4>
+        <ul>
+          <li>📦 Your package is carefully packaged for safe delivery</li>
+          <li>📍 You'll receive tracking updates via email</li>
+          <li>🚚 Estimated delivery in 5-7 business days</li>
+          <li>✅ All deliveries are insured</li>
+        </ul>
+      </div>
+      
+      <p>If you have any questions or concerns about your shipment, please don't hesitate to contact us:</p>
+      <p><strong>Email:</strong> <a href="mailto:{{ supportEmail }}">{{ supportEmail }}</a></p>
+    </div>
+    <div class="footer">
+      <p>&copy; 2026 HOD. All rights reserved.</p>
+      <p>Questions? Contact us at <a href="mailto:{{ supportEmail }}">{{ supportEmail }}</a></p>
+    </div>
+  </div>
+</body>
+</html>

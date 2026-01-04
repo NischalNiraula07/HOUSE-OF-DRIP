@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: 'Arial', sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
+    .header h1 { margin: 0; font-size: 28px; }
+    .content { background: #f9f9f9; padding: 30px; border: 1px solid #ddd; }
+    .welcome-box { background: white; padding: 30px; margin: 20px 0; border-radius: 5px; text-align: center; }
+    .button { display: inline-block; background: #667eea; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; margin: 10px; }
+    .features { background: white; padding: 20px; margin: 20px 0; border-radius: 5px; }
+    .features ul { list-style: none; padding: 0; }
+    .features li { padding: 10px 0; border-bottom: 1px solid #eee; }
+    .features li:last-child { border-bottom: none; }
+    .footer { background: #f0f0f0; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 8px 8px; }
+    .footer a { color: #667eea; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Welcome to HOD!</h1>
+      <p>Your Account is Ready</p>
+    </div>
+    <div class="content">
+      <div class="welcome-box">
+        <h2>Hello {{ userName }}!</h2>
+        <p>Welcome to HOD - Your premier destination for quality fashion.</p>
+        <p>Your account has been successfully created.</p>
+      </div>
+      
+      <p>We're excited to have you join our community! Here's what you can do now:</p>
+      
+      <div class="features">
+        <ul>
+          <li>✅ Browse our exclusive collection of products</li>
+          <li>✅ Create a personalized wishlist</li>
+          <li>✅ Track your orders in real-time</li>
+          <li>✅ Get personalized recommendations</li>
+          <li>✅ Enjoy special member-only deals</li>
+        </ul>
+      </div>
+      
+      <div style="text-align: center;">
+        <a href="{{ shopUrl }}" class="button">Start Shopping</a>
+        <a href="{{ dashboardUrl }}" class="button">My Account</a>
+      </div>
+      
+      <p><strong>Your Account Details:</strong></p>
+      <p>Email: {{ userEmail }}</p>
+      
+      <p>If you have any questions or need assistance, feel free to reach out to our support team at <a href="mailto:{{ supportEmail }}">{{ supportEmail }}</a></p>
+      
+      <p>Happy shopping!</p>
+      <p><strong>The HOD Team</strong></p>
+    </div>
+    <div class="footer">
+      <p>&copy; 2026 HOD. All rights reserved.</p>
+      <p>Questions? Contact us at <a href="mailto:{{ supportEmail }}">{{ supportEmail }}</a></p>
+    </div>
+  </div>
+</body>
+</html>
