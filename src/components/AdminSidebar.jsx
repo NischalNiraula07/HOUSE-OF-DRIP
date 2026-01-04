@@ -9,6 +9,7 @@ export default function AdminSidebar() {
 
   const menuItems = [
     { label: 'Dashboard', path: '/admin', icon: '📊', desc: 'Overview' },
+    { label: 'Analytics', path: '/admin/analytics', icon: '📈', desc: 'Performance' },
     { label: 'Manage Products', path: '/admin/products/manage', icon: '✏️', desc: 'Edit/Create products' },
     { label: 'Product Variants', path: '/admin/variants', icon: '🎨', desc: 'Manage variants' },
     { label: 'Categories', path: '/admin/categories', icon: '🏷️', desc: 'Manage categories' },
