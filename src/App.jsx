@@ -27,6 +27,7 @@ import AdminImport from './pages/AdminImport'
 import AdminCategories from './pages/AdminCategories'
 import AdminRevisionHistory from './pages/AdminRevisionHistory'
 import AdminAnalytics from './pages/AdminAnalytics'
+import AdminABTesting from './pages/AdminABTesting'
 import { CartProvider } from './context/CartContext'
 import { WishlistProvider } from './context/WishlistContext'
 import { ReviewProvider } from './context/ReviewContext'
@@ -153,6 +154,14 @@ export default function App() {
                     element={
                       <ProtectedRoute requireAdmin={false}>
                         <AdminAnalytics />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/ab-testing"
+                    element={
+                      <ProtectedRoute requireAdmin={false}>
+                        <AdminABTesting />
                       </ProtectedRoute>
                     }
                   />

@@ -19,6 +19,7 @@ const categoryRoutes = require('./routes/categories');
 const rbacRoutes = require('./routes/rbac');
 const analyticsRoutes = require('./routes/analytics');
 const { router: emailRoutes } = require('./routes/emails');
+const { router: experimentsRoutes } = require('./routes/experiments');
 
 // Load environment variables
 dotenv.config();
@@ -122,6 +123,7 @@ app.use('/api/import', importRoutes);
 app.use('/api/rbac', verifyToken, rbacRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/emails', emailRoutes);
+app.use('/api/experiments', experimentsRoutes);
 
 // Basic Health Check Route
 app.get('/api/health', (req, res) => {
