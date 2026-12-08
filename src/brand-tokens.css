@@ -1,0 +1,22 @@
+:root {
+  --color-maroon: #510f10;
+  --color-cream: #f6f0ea;
+  --color-white: #ffffff;
+  --color-ink: #1e1a1a;
+  --color-sepia: #67573b;
+  --color-line: #e4dcd4;
+  --color-muted: #6b5b5b;
+  --color-green: #2e8b57;
+
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: 'Poppins', Arial, sans-serif;
+  --font-label: 'Jost', 'Poppins', Arial, sans-serif;
+
+  --radius-none: 0;
+  --radius-brand: 2px;
+  --border-brand: 1px solid var(--color-line);
+
+  --space-page: 32px;
+  --space-section: 120px;
+  --header-height: 72px;
+}
