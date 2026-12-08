@@ -1,5 +1,18 @@
 const API_BASE_URL = 'http://localhost:5001/api';
 
+export const asArray = (value, ...keys) => {
+  if (Array.isArray(value)) return value
+  for (const key of keys) {
+    if (Array.isArray(value?.[key])) return value[key]
+  }
+  for (const key of ['data', 'items', 'products', 'orders', 'categories', 'variants', 'experiments', 'revisions', 'timeline']) {
+    if (Array.isArray(value?.[key])) return value[key]
+  }
+  return []
+}
+
+export const asObject = (value, fallback = {}) => value && typeof value === 'object' && !Array.isArray(value) ? value : fallback
+
 // Helper to get token from localStorage
 const getToken = () => localStorage.getItem('authToken');
 
@@ -386,3 +399,88 @@ export const categoryAPI = {
 // Health check
 export const healthCheck = () => apiCall('/health');
 
+// Cart endpoints
+export const cartAPI = {
+  get: () => apiCall('/cart', { requiresAuth: true }),
+  add: (productId, quantity = 1) => apiCall('/cart/items', {
+    method: 'POST',
+    body: { productId, quantity },
+    requiresAuth: true,
+  }),
+  update: (itemId, quantity) => apiCall(`/cart/items/${itemId}`, {
+    method: 'PUT',
+    body: { quantity },
+    requiresAuth: true,
+  }),
+  remove: (itemId) => apiCall(`/cart/items/${itemId}`, {
+    method: 'DELETE',
+    requiresAuth: true,
+  }),
+  clear: () => apiCall('/cart/clear', {
+    method: 'DELETE',
+    requiresAuth: true,
+  }),
+};
+
+// Review endpoints
+export const reviewAPI = {
+  getAll: (productId) => apiCall(`/reviews?productId=${productId}`),
+  create: (reviewData) => apiCall('/reviews', {
+    method: 'POST',
+    body: reviewData,
+    requiresAuth: true,
+  }),
+  update: (reviewId, reviewData) => apiCall(`/reviews/${reviewId}`, {
+    method: 'PUT',
+    body: reviewData,
+    requiresAuth: true,
+  }),
+  delete: (reviewId) => apiCall(`/reviews/${reviewId}`, {
+    method: 'DELETE',
+    requiresAuth: true,
+  }),
+};
+
+// Wishlist endpoints
+export const wishlistAPI = {
+  getAll: () => apiCall('/wishlist', { requiresAuth: true }),
+  add: (productId) => apiCall('/wishlist/items', {
+    method: 'POST',
+    body: { productId },
+    requiresAuth: true,
+  }),
+  remove: (productId) => apiCall(`/wishlist/items/${productId}`, {
+    method: 'DELETE',
+    requiresAuth: true,
+  }),
+  clear: () => apiCall('/wishlist/clear', {
+    method: 'DELETE',
+    requiresAuth: true,
+  }),
+};
+
+// Analytics endpoints
+export const analyticsAPI = {
+  getStats: () => apiCall('/analytics/stats', { requiresAuth: true }),
+  getProductAnalytics: (productId) => apiCall(`/analytics/products/${productId}`, { requiresAuth: true }),
+};
+
+// Search endpoints
+export const searchAPI = {
+  search: (query) => apiCall(`/search?q=${encodeURIComponent(query)}`),
+  quickSearch: (query) => apiCall(`/search/quick?q=${encodeURIComponent(query)}`),
+};
+
+// Default export for backward compatibility
+export default {
+  authAPI,
+  productAPI,
+  cartAPI,
+  orderAPI,
+  reviewAPI,
+  wishlistAPI,
+  analyticsAPI,
+  searchAPI,
+  importAPI,
+  healthCheck,
+};

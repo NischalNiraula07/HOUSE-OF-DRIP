@@ -61,7 +61,7 @@ const productSchema = new mongoose.Schema(
     category: {
       type: String,
       required: [true, 'Please provide product category'],
-      enum: ['jeans', 'jackets', 'shirts', 'accessories']
+      enum: ['tshirts', 'hoodies', 'jackets', 'pants', 'accessories']
     },
     image: {
       type: String,

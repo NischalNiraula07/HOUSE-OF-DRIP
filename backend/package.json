@@ -5,9 +5,11 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js",
-    "seed": "node seed.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "USE_MEMORY_DB=true nodemon server.js",
+    "seed": "node -e \"require('./seed.js')\"",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev:memory": "USE_MEMORY_DB=true node server.js",
+    "seed:admin": "node update-password.js"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +22,7 @@
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "mongodb-memory-server": "^9.1.0",
     "mongoose": "^9.0.2",
     "multer": "^2.0.2",
     "nodemailer": "^7.0.12"

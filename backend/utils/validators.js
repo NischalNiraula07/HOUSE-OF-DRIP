@@ -40,7 +40,7 @@ const validateProductInput = (data) => {
   if (!data.category || data.category.trim().length === 0) {
     const err = 'Category is required';
     errors.push(err);
-    fieldErrors.category = { message: err, received: data.category, expected: 'one of: jeans, jackets, shirts, accessories' };
+    fieldErrors.category = { message: err, received: data.category, expected: 'one of: tshirts, hoodies, jackets, pants, accessories' };
   }
 
   if (!data.stock && data.stock !== 0) {

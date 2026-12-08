@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:frontend": "vite",
+    "dev:backend": "npm --prefix backend start",
+    "dev:all": "sh -c 'npm run dev:backend & npm run dev:frontend & wait'",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -30,6 +33,7 @@
     "@testing-library/react": "^16.3.1",
     "@vitejs/plugin-react": "^5.1.2",
     "autoprefixer": "^10.4.23",
+    "mongodb-memory-server": "^11.4.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.18",
     "vitest": "^4.0.16"

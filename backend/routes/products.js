@@ -1,26 +1,84 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const Product = require('../models/Product');
 const ProductRevision = require('../models/ProductRevision');
 const { sendSuccess, sendError, sendValidationError, sendPaginatedSuccess } = require('../utils/responseHandler');
 const { validateProductInput } = require('../utils/validators');
 
+// Default products for offline mode
+const defaultProducts = [
+  { _id: '1', name: 'Classic White Tee', price: 49.99, category: 'tshirts', rating: 4.8, image: '👕', description: 'Premium cotton white tee', stock: 100, isFeatured: true },
+  { _id: '2', name: 'Black Hoodie', price: 89.99, category: 'hoodies', rating: 4.9, image: '🧥', description: 'Heavyweight fleece hoodie', stock: 50, isFeatured: true },
+  { _id: '3', name: 'Denim Jacket', price: 149.99, category: 'jackets', rating: 4.7, image: '🧥', description: 'Vintage washed denim jacket', stock: 30, isFeatured: true },
+  { _id: '4', name: 'Cargo Pants', price: 69.99, category: 'pants', rating: 4.6, image: '👖', description: 'Olive utility cargo pants', stock: 75, isFeatured: false }
+];
+
 // Get all products with advanced filtering and sorting
 router.get('/', async (req, res) => {
   try {
-    const { 
-      category, 
-      minPrice, 
-      maxPrice, 
-      sortBy, 
-      search, 
-      page = 1, 
+    const {
+      category,
+      minPrice,
+      maxPrice,
+      sortBy,
+      search,
+      page = 1,
       limit = 10,
       featured,
       inStock,
       minRating
     } = req.query;
-    
+
+    // Check if in offline mode (DB connection issue)
+    const dbReady = mongoose.connection.readyState === 1;
+    if (!dbReady) {
+      let offlineProducts = [...defaultProducts];
+
+      // Apply filters to offline products
+      if (category && category !== 'all') {
+        offlineProducts = offlineProducts.filter(p => p.category === category);
+      }
+      if (minPrice || maxPrice) {
+        offlineProducts = offlineProducts.filter(p => {
+          const price = typeof p.price === 'string' ? parseFloat(p.price) : p.price;
+          return (!minPrice || price >= parseFloat(minPrice)) &&
+                 (!maxPrice || price <= parseFloat(maxPrice));
+        });
+      }
+
+      // Sort offline products
+      offlineProducts.sort((a, b) => {
+        switch (sortBy) {
+          case 'price-low':
+            return (a.price || 0) - (b.price || 0);
+          case 'price-high':
+            return (b.price || 0) - (a.price || 0);
+          case 'rating':
+            return (b.rating || 0) - (a.rating || 0);
+          case 'popular':
+            return (b.reviews || 0) - (a.reviews || 0);
+          case 'newest':
+            return 0;
+          default:
+            return 0;
+        }
+      });
+
+      const pageNum = Math.max(1, parseInt(page) || 1);
+      const limitNum = Math.max(1, Math.min(100, parseInt(limit) || 10));
+      const skip = (pageNum - 1) * limitNum;
+      const paginatedProducts = offlineProducts.slice(skip, skip + limitNum);
+
+      return sendSuccess(res, paginatedProducts, 'Products retrieved (offline mode)', 200, {
+        total: offlineProducts.length,
+        page: pageNum,
+        pages: Math.ceil(offlineProducts.length / limitNum),
+        limit: limitNum,
+        offline: true
+      });
+    }
+
     let query = {};
 
     // Filter by category
@@ -96,10 +154,18 @@ router.get('/', async (req, res) => {
       page: pageNum,
       pages: Math.ceil(totalProducts / limitNum),
       limit: limitNum
-    }, 'Products retrieved successfully');
+    }, 'Products retrieved successfully', 200);
   } catch (error) {
     console.error('Products fetch error:', error);
-    sendError(res, 'Failed to retrieve products. Please try again.', 500, error);
+    // Return default products on error using paginated format for consistency
+    return sendPaginatedSuccess(res, defaultProducts, {
+      total: defaultProducts.length,
+      page: 1,
+      pages: 1,
+      limit: defaultProducts.length,
+      offline: true,
+      error: error.message
+    }, 'Products retrieved (fallback data)', 200);
   }
 });
 
@@ -155,14 +221,14 @@ router.post('/save-draft', async (req, res) => {
     });
 
     await product.save();
-    sendSuccess(res, product, 'Product saved as draft!');
+    return sendSuccess(res, product, 'Product saved as draft!', 200);
   } catch (error) {
     console.error('Save draft error:', error);
     if (error.name === 'ValidationError') {
       const errors = Object.values(error.errors).map(e => e.message);
       return sendValidationError(res, errors);
     }
-    sendError(res, 'Failed to save product as draft.', 500, error);
+    return sendError(res, 'Failed to save product as draft.', 500, error);
   }
 });
 
@@ -184,10 +250,10 @@ router.get('/:id', async (req, res) => {
       return sendError(res, 'Product not found. It may have been deleted.', 404);
     }
 
-    sendSuccess(res, product, 'Product retrieved successfully');
+    return sendSuccess(res, product, 'Product retrieved successfully', 200);
   } catch (error) {
     console.error('Product fetch error:', error);
-    sendError(res, 'Failed to retrieve product.', 500, error);
+    return sendError(res, 'Failed to retrieve product.', 500, error);
   }
 });
 
@@ -477,24 +543,12 @@ router.get('/:id/revisions', async (req, res) => {
 
     const total = await ProductRevision.countDocuments({ productId: req.params.id });
 
-    const response = {
-      success: true,
-      message: 'Product revision history retrieved!',
-      data: revisions,
-      pagination: {
-        total: total,
-        page: parseInt(page),
-        pages: Math.ceil(total / parseInt(limit)),
-        limit: parseInt(limit)
-      },
-      meta: {
-        requestId: res.locals.requestId,
-        processingTime: `${Date.now() - res.locals.startTime}ms`,
-        timestamp: new Date().toISOString()
-      }
-    };
-
-    return res.status(200).json(response);
+    return sendPaginatedSuccess(res, revisions, {
+      total: total,
+      page: parseInt(page),
+      pages: Math.ceil(total / parseInt(limit)),
+      limit: parseInt(limit)
+    }, 'Product revision history retrieved!', 200);
   } catch (error) {
     console.error('Get revisions error:', error);
     sendError(res, 'Failed to retrieve revision history.', 500, error);

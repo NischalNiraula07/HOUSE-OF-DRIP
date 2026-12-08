@@ -7,15 +7,21 @@ const requestMetadata = require('./middleware/requestMetadata');
 const rateLimit = require('./middleware/rateLimit');
 const { verifyToken } = require('./middleware/auth');
 const { sendSuccess, sendError } = require('./utils/responseHandler');
+const path = require('path');
+const fs = require('fs');
 
-// Import routes
-const productRoutes = require('./routes/products');
+// MongoDB Memory Server for development
+let mongoServer;
+const useInMemoryDB = process.env.USE_MEMORY_DB === 'true' || process.env.NODE_ENV === 'test';
+
+// Import routes (organized by feature)
 const authRoutes = require('./routes/auth');
+const productRoutes = require('./routes/products');
 const orderRoutes = require('./routes/orders');
 const siteContentRoutes = require('./routes/siteContent');
+const categoryRoutes = require('./routes/categories');
 const uploadRoutes = require('./routes/upload');
 const importRoutes = require('./routes/import');
-const categoryRoutes = require('./routes/categories');
 const rbacRoutes = require('./routes/rbac');
 const analyticsRoutes = require('./routes/analytics');
 const { router: emailRoutes } = require('./routes/emails');
@@ -27,8 +33,12 @@ dotenv.config();
 const app = express();
 
 // Middleware
+const corsOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
+  : ['http://localhost:3001', 'http://localhost:3002'];
+
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:3001',
+  origin: corsOrigins,
   credentials: true
 }));
 app.use(express.json({ limit: '10mb' }));
@@ -46,72 +56,6 @@ app.use(requestLogger);
 // Rate limiting - Apply to API endpoints only
 const apiRateLimit = rateLimit(100, 15 * 60 * 1000); // 100 requests per 15 minutes
 
-// MongoDB Connection
-const connectDB = async () => {
-  try {
-    const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/hod_website';
-    await mongoose.connect(mongoURI);
-    console.log('✅ MongoDB connected successfully');
-    
-    // Seed default roles
-    try {
-      const Role = require('./models/Role');
-      const User = require('./models/User');
-      await Role.seedDefaultRoles();
-      console.log('✅ Default roles seeded');
-      
-      // Assign roles to existing users without roles
-      const adminRole = await Role.findOne({ name: 'admin' });
-      if (adminRole) {
-        // Assign admin role to all users with admin role = 'admin'
-        await User.updateMany(
-          { role: 'admin', roleRef: { $exists: false } },
-          { 
-            roleRef: adminRole._id,
-            permissions: adminRole.permissions
-          }
-        );
-        
-        // Assign viewer role to regular users
-        const viewerRole = await Role.findOne({ name: 'viewer' });
-        if (viewerRole) {
-          await User.updateMany(
-            { role: 'user', roleRef: { $exists: false } },
-            { 
-              roleRef: viewerRole._id,
-              permissions: viewerRole.permissions
-            }
-          );
-        }
-        
-        console.log('✅ User roles assigned');
-      }
-    } catch (error) {
-      console.warn('⚠️ Role assignment warning:', error.message);
-    }
-  } catch (error) {
-    console.error('❌ MongoDB connection error:', error.message);
-    process.exit(1);
-  }
-};
-
-// Connect to database
-connectDB();
-
-// Cache headers middleware for static data
-const cacheHeaders = (req, res, next) => {
-  // Products cache for 5 minutes
-  if (req.path.includes('/products') && req.method === 'GET') {
-    res.setHeader('Cache-Control', 'public, max-age=300'); // 5 minutes
-  }
-  // Health check cache for 1 minute
-  else if (req.path.includes('/health')) {
-    res.setHeader('Cache-Control', 'public, max-age=60'); // 1 minute
-  }
-  next();
-};
-app.use(cacheHeaders);
-
 // API Routes with rate limiting
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
@@ -127,16 +71,28 @@ app.use('/api/experiments', experimentsRoutes);
 
 // Basic Health Check Route
 app.get('/api/health', (req, res) => {
+  const dbStatus = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
   sendSuccess(res, {
     status: 'running',
-    database: 'connected',
+    database: dbStatus,
     environment: process.env.NODE_ENV || 'development'
   }, 'HOD Backend API is healthy');
 });
 
-// Root Route
+// Serve production frontend assets from Express
+const frontendDist = path.join(__dirname, '..', 'dist');
+const frontendIndex = path.join(frontendDist, 'index.html');
+
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+}
+
+// Root Route / SPA fallback
 app.get('/', (req, res) => {
-  sendSuccess(res, {
+  if (fs.existsSync(frontendIndex)) {
+    return res.sendFile(frontendIndex);
+  }
+  return sendSuccess(res, {
     version: '1.0.0',
     endpoints: {
       health: '/api/health',
@@ -147,6 +103,13 @@ app.get('/', (req, res) => {
   }, 'Welcome to HOD Backend API');
 });
 
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api/') && fs.existsSync(frontendIndex)) {
+    return res.sendFile(frontendIndex);
+  }
+  next();
+});
+
 // 404 Handler
 app.use((req, res) => {
   sendError(res, `Route ${req.originalUrl} not found`, 404);
@@ -155,16 +118,15 @@ app.use((req, res) => {
 // Global Error Handler
 app.use((err, req, res, next) => {
   console.error('❌ Error:', err.message);
-  
-  // Handle specific error types
+
   if (err.name === 'ValidationError') {
     return sendError(res, 'Validation error', 400, err);
   }
-  
+
   if (err.name === 'CastError') {
     return sendError(res, 'Invalid ID format', 400, err);
   }
-  
+
   if (err.name === 'JsonWebTokenError') {
     return sendError(res, 'Invalid token', 401, err);
   }
@@ -172,13 +134,111 @@ app.use((err, req, res, next) => {
   sendError(res, 'Internal Server Error', 500, err);
 });
 
-// Start Server
-const PORT = process.env.PORT || 5001;
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-  console.log(`📡 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`📍 CORS Origin: ${process.env.CORS_ORIGIN || 'http://localhost:3001'}`);
-  console.log(`🛡️  Rate limiting enabled for auth endpoints`);
+// MongoDB Connection with Memory Server support
+const connectDB = async () => {
+  try {
+    let mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/hod_website';
+
+    if (useInMemoryDB) {
+      const { MongoMemoryServer } = require('mongodb-memory-server');
+      mongoServer = await MongoMemoryServer.create();
+      mongoURI = mongoServer.getUri();
+      console.log('📦 Using MongoDB Memory Server for development');
+    }
+
+    await mongoose.connect(mongoURI, {
+      serverSelectionTimeoutMS: 10000, // 10 second timeout
+      socketTimeoutMS: 30000, // 30 second socket timeout
+    });
+    console.log('✅ MongoDB connected successfully');
+
+    // Seed default roles and admin user
+    const Role = require('./models/Role');
+    const User = require('./models/User');
+    const bcryptjs = require('bcryptjs');
+
+    await Role.seedDefaultRoles();
+    console.log('✅ Default roles seeded');
+
+    const adminUser = await User.findOne({ email: 'admin@hod.com' });
+    if (!adminUser) {
+      const salt = await bcryptjs.genSalt(10);
+      const hashedPassword = await bcryptjs.hash('admin123', salt);
+
+      const newAdmin = new User({
+        name: 'Admin User',
+        email: 'admin@hod.com',
+        password: hashedPassword,
+        role: 'admin',
+        isActive: true
+      });
+      await newAdmin.save();
+      console.log('✅ Default admin user created: admin@hod.com / admin123');
+    }
+
+    // Assign roles to existing users
+    const adminRole = await Role.findOne({ name: 'admin' });
+    if (adminRole) {
+      await User.updateMany(
+        { role: 'admin', roleRef: { $exists: false } },
+        { roleRef: adminRole._id, permissions: adminRole.permissions }
+      );
+
+      const viewerRole = await Role.findOne({ name: 'viewer' });
+      if (viewerRole) {
+        await User.updateMany(
+          { role: 'user', roleRef: { $exists: false } },
+          { roleRef: viewerRole._id, permissions: viewerRole.permissions }
+        );
+      }
+      console.log('✅ User roles assigned');
+    }
+  } catch (error) {
+    console.warn('⚠️ MongoDB connection failed:', error.message);
+    process.exit(1);
+  }
+};
+
+// Graceful shutdown
+process.on('SIGINT', async () => {
+  if (mongoServer) {
+    await mongoServer.stop();
+  }
+  await mongoose.disconnect();
+  process.exit(0);
+});
+
+// Connect to database and start server
+const startServer = async () => {
+  await connectDB();
+
+  // Cache headers middleware for static data
+  const cacheHeaders = (req, res, next) => {
+    // Products cache for 5 minutes
+    if (req.path.includes('/products') && req.method === 'GET') {
+      res.setHeader('Cache-Control', 'public, max-age=300'); // 5 minutes
+    }
+    // Health check cache for 1 minute
+    else if (req.path.includes('/health')) {
+      res.setHeader('Cache-Control', 'public, max-age=60'); // 1 minute
+    }
+    next();
+  };
+  app.use(cacheHeaders);
+
+  // Start Server
+  const PORT = process.env.PORT || 5001;
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
+    console.log(`📡 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`📍 CORS Origin: ${process.env.CORS_ORIGIN || 'http://localhost:3001'}`);
+    console.log(`🛡️  Rate limiting enabled for auth endpoints`);
+  });
+};
+
+startServer().catch(err => {
+  console.error('❌ Failed to start server:', err);
+  process.exit(1);
 });
 
 module.exports = app;

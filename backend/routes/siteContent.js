@@ -1,9 +1,28 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const SiteContent = require('../models/SiteContent');
 const { verifyToken } = require('../middleware/auth');
 const { validateSiteContent } = require('../utils/validators');
 const { sendSuccess, sendError } = require('../utils/responseHandler');
+
+// Default content for offline mode
+const defaultSiteContent = {
+  hero: {
+    title: 'Welcome to House of Drip',
+    subtitle: 'Discover premium streetwear that defines your style',
+    ctaText: 'Shop Now',
+    ctaLink: '/store'
+  },
+  about: {
+    title: 'About House of Drip',
+    description: 'We are passionate about bringing you the finest streetwear and urban fashion.',
+    mission: 'To empower individuals through premium, sustainable streetwear'
+  }
+};
+
+// Helper to check if DB is connected
+const isDbConnected = () => mongoose.connection.readyState === 1
 
 /**
  * GET /api/site-content
@@ -11,11 +30,16 @@ const { sendSuccess, sendError } = require('../utils/responseHandler');
  */
 router.get('/', async (req, res) => {
   try {
+    // Return default content if DB is not connected
+    if (!isDbConnected()) {
+      return sendSuccess(res, defaultSiteContent, 'Site content retrieved (offline mode)', 200, { offline: true });
+    }
     const content = await SiteContent.findOrCreate();
     return sendSuccess(res, content, 'Site content retrieved successfully', 200);
   } catch (error) {
     console.error('Error fetching site content:', error);
-    return sendError(res, 'Failed to retrieve site content', 500, error);
+    // Return default content when DB is unavailable
+    return sendSuccess(res, defaultSiteContent, 'Site content retrieved (offline mode)', 200, { offline: true });
   }
 });
 
@@ -29,19 +53,27 @@ router.get('/:section', async (req, res) => {
     const validSections = ['hero', 'about', 'footer', 'newsletter', 'seo'];
 
     if (!validSections.includes(section)) {
-      return sendError(res, 400, `Invalid section. Must be one of: ${validSections.join(', ')}`);
+      return sendError(res, `Invalid section. Must be one of: ${validSections.join(', ')}`, 400);
     }
 
     const content = await SiteContent.findOrCreate();
     const sectionData = content[section];
 
     if (!sectionData) {
+      // Return default if section not found, but only if it's a defaultable section
+      if (defaultSiteContent[section]) {
+        return sendSuccess(res, { [section]: defaultSiteContent[section] }, `${section} content (offline mode)`, 200, { offline: true });
+      }
       return sendError(res, `Section "${section}" not found`, 404);
     }
 
     return sendSuccess(res, { [section]: sectionData }, `${section} content retrieved successfully`, 200);
   } catch (error) {
     console.error('Error fetching section content:', error);
+    // Return default content when DB is unavailable
+    if (defaultSiteContent[section]) {
+      return sendSuccess(res, { [section]: defaultSiteContent[section] }, `${section} content (offline mode)`, 200, { offline: true });
+    }
     return sendError(res, 'Failed to retrieve section content', 500, error);
   }
 });

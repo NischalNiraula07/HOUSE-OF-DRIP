@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { categoryAPI } from '../services/api'
+import { asArray, categoryAPI } from '../services/api'
 import { useAlert } from '../hooks/useAlert'
+import AdminSidebar from '../components/AdminSidebar'
 
 export default function AdminCategories() {
   const { showSuccess, showError } = useAlert()
@@ -22,7 +23,7 @@ export default function AdminCategories() {
     try {
       setLoading(true)
       const response = await categoryAPI.getAll()
-      setCategories(response.data || [])
+      setCategories(asArray(response, 'categories'))
     } catch (error) {
       showError('Failed to load categories')
     } finally {
@@ -98,224 +99,238 @@ export default function AdminCategories() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pt-24 pb-12">
-      <div className="max-w-6xl mx-auto px-6">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">🏷️ Categories</h1>
-            <p className="text-gray-600">Manage product categories</p>
-          </div>
-          <button
-            onClick={() => {
-              setShowForm(!showForm)
-              if (showForm) handleCancel()
-            }}
-            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
-          >
-            {showForm ? '✕ Cancel' : '+ New Category'}
-          </button>
-        </div>
-
-        {/* Form */}
-        {showForm && (
-          <div className="bg-white rounded-lg border border-gray-200 p-6 mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">
-              {editingId ? 'Edit Category' : 'Create New Category'}
-            </h2>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Name */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    Category Name *
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="e.g., Denim, Jackets"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-
-                {/* Icon */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    Icon (Emoji)
-                  </label>
-                  <input
-                    type="text"
-                    maxLength="2"
-                    value={formData.icon}
-                    onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
-                    placeholder="e.g., 👖"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-2xl text-center"
-                  />
-                </div>
-
-                {/* Order */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    Display Order
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.order}
-                    onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-
-                {/* Active */}
-                <div className="flex items-center">
-                  <label className="flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formData.isActive}
-                      onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                      className="w-5 h-5 text-blue-600 rounded"
-                    />
-                    <span className="ml-3 text-sm font-semibold text-gray-900">Active</span>
-                  </label>
-                </div>
-
-                {/* Description */}
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    Description
-                  </label>
-                  <textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="Brief description of this category"
-                    rows="3"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-
-                {/* Image URL */}
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    Image URL
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.image}
-                    onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                    placeholder="https://example.com/image.jpg"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
-
-              {/* Buttons */}
-              <div className="flex gap-4 pt-4">
-                <button
-                  type="submit"
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold"
-                >
-                  {editingId ? 'Update Category' : 'Create Category'}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="px-6 py-2 bg-gray-300 text-gray-900 rounded-lg hover:bg-gray-400 transition-colors font-semibold"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-
-        {/* Categories Grid */}
-        {loading ? (
-          <div className="flex justify-center items-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          </div>
-        ) : categories.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-lg border border-gray-200">
-            <div className="text-5xl mb-4">🏷️</div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">No categories yet</h3>
-            <p className="text-gray-600 mb-4">Create your first category to get started</p>
+    <div className="hod-admin-page">
+      <AdminSidebar />
+      <main className="hod-admin-main">
+        <div className="hod-admin-content">
+          {/* Header */}
+          <div className="hod-admin-heading">
+            <h1 className="hod-admin-kicker">House of Drip / Categories</h1>
+            <h2>Manage product categories</h2>
             <button
-              onClick={() => setShowForm(true)}
-              className="inline-block px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+              type="button"
+              onClick={() => {
+                setShowForm(!showForm)
+                if (showForm) handleCancel()
+              }}
+              className="hod-admin-primary"
             >
-              + Create Category
+              {showForm ? '✕ Cancel' : '+ New Category'}
             </button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {categories.map((category) => (
-              <div key={category._id} className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow">
-                {/* Header */}
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-start gap-3">
-                    <div className="text-3xl">{category.icon}</div>
+
+          {/* Form */}
+          {showForm && (
+            <div className="rounded-lg border p-6 mb-8" style={{ background: 'var(--color-white)', borderColor: 'var(--color-line)' }}>
+              <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--color-ink)' }}>
+                {editingId ? 'Edit Category' : 'Create New Category'}
+              </h2>
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Name */}
+                  <div>
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-ink)' }}>
+                      Category Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="e.g., Denim, Jackets"
+                      className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2"
+                      style={{ borderColor: 'var(--color-line)', background: 'var(--color-cream)', color: 'var(--color-ink)' }}
+                    />
+                  </div>
+
+                  {/* Icon */}
+                  <div>
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-ink)' }}>
+                      Icon (Emoji)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength="2"
+                      value={formData.icon}
+                      onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
+                      placeholder="e.g., 👖"
+                      className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2"
+                      style={{ borderColor: 'var(--color-line)', background: 'var(--color-cream)', color: 'var(--color-ink)' }}
+                    />
+                  </div>
+
+                  {/* Order */}
+                  <div>
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-ink)' }}>
+                      Display Order
+                    </label>
+                    <input
+                      type="number"
+                      value={formData.order}
+                      onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) })}
+                      className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2"
+                      style={{ borderColor: 'var(--color-line)', background: 'var(--color-cream)', color: 'var(--color-ink)' }}
+                    />
+                  </div>
+
+                  {/* Active */}
+                  <div className="flex items-center">
+                    <label className="flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formData.isActive}
+                        onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                        className="w-5 h-5"
+                      />
+                      <span className="ml-3 text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>Active</span>
+                    </label>
+                  </div>
+
+                  {/* Description */}
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-ink)' }}>
+                      Description
+                    </label>
+                    <textarea
+                      value={formData.description}
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      placeholder="Brief description of this category"
+                      rows="3"
+                      className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2"
+                      style={{ borderColor: 'var(--color-line)', background: 'var(--color-cream)', color: 'var(--color-ink)' }}
+                    />
+                  </div>
+
+                  {/* Image URL */}
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-semibold mb-2" style={{ color: 'var(--color-ink)' }}>
+                      Image URL
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.image}
+                      onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                      placeholder="https://example.com/image.jpg"
+                      className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2"
+                      style={{ borderColor: 'var(--color-line)', background: 'var(--color-cream)', color: 'var(--color-ink)' }}
+                    />
+                  </div>
+                </div>
+
+                {/* Buttons */}
+                <div className="flex gap-4 pt-4">
+                  <button
+                    type="submit"
+                    style={{ background: 'var(--color-cream)', color: 'var(--color-maroon)', border: 'var(--border-brand)', padding: '0.5rem 1.5rem', borderRadius: '8px', fontWeight: '500', cursor: 'pointer' }}
+                  >
+                    {editingId ? 'Update Category' : 'Create Category'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    style={{ background: 'var(--color-cream)', color: 'var(--color-ink)', border: 'var(--border-brand)', padding: '0.5rem 1.5rem', borderRadius: '8px', fontWeight: '500', cursor: 'pointer' }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Categories Grid */}
+          {loading ? (
+            <div className="flex justify-center items-center h-64" style={{ color: 'var(--color-muted)' }}>Loading categories...</div>
+          ) : categories.length === 0 ? (
+            <div className="text-center py-16 rounded-lg border p-6" style={{ background: 'var(--color-white)', borderColor: 'var(--color-line)' }}>
+              <div className="text-5xl mb-4">🏷️</div>
+              <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--color-ink)' }}>No categories yet</h3>
+              <p className="mb-4" style={{ color: 'var(--color-muted)' }}>Create your first category to get started</p>
+              <button
+                type="button"
+                onClick={() => setShowForm(true)}
+                style={{ background: 'var(--color-cream)', color: 'var(--color-maroon)', border: 'var(--border-brand)', padding: '0.5rem 1.5rem', borderRadius: '8px', fontWeight: '500', cursor: 'pointer' }}
+              >
+                + Create Category
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {categories.map((category) => (
+                <div key={category._id} className="rounded-xl border overflow-hidden p-6 flex flex-col shadow-sm hover:shadow-md transition-shadow" style={{ background: 'var(--color-white)', borderColor: 'var(--color-line)' }}>
+                  {/* Header */}
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start gap-3">
+                      <div className="text-3xl">{category.icon}</div>
+                      <div>
+                        <h3 className="font-bold text-lg" style={{ color: 'var(--color-ink)' }}>{category.name}</h3>
+                        <p className="text-xs font-mono" style={{ color: 'var(--color-muted)' }}>{category.slug}</p>
+                      </div>
+                    </div>
+                    {!category.isActive && (
+                      <span className="px-2 py-1 rounded text-xs font-semibold" style={{ backgroundColor: 'var(--color-cream)', color: 'var(--color-sepia)' }}>
+                        Inactive
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Description */}
+                  {category.description && (
+                    <p className="text-sm mb-4 line-clamp-2" style={{ color: 'var(--color-muted)' }}>
+                      {category.description}
+                    </p>
+                  )}
+
+                  {/* Stats */}
+                  <div className="grid grid-cols-3 gap-2 py-4 border-t border-b mb-4 text-center" style={{ borderColor: 'var(--color-line)' }}>
                     <div>
-                      <h3 className="font-bold text-gray-900 text-lg">{category.name}</h3>
-                      <p className="text-xs text-gray-500 font-mono">{category.slug}</p>
+                      <p className="text-2xl font-bold" style={{ color: 'var(--color-ink)' }}>{category.productCount || 0}</p>
+                      <p className="text-xs" style={{ color: 'var(--color-muted)' }}>Products</p>
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold" style={{ color: 'var(--color-ink)' }}>{category.order}</p>
+                      <p className="text-xs" style={{ color: 'var(--color-muted)' }}>Order</p>
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold" style={{ color: 'var(--color-maroon)' }}>✓</p>
+                      <p className="text-xs" style={{ color: 'var(--color-muted)' }}>{category.isActive ? 'Active' : 'Off'}</p>
                     </div>
                   </div>
-                  {!category.isActive && (
-                    <span className="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded">
-                      Inactive
-                    </span>
-                  )}
-                </div>
 
-                {/* Description */}
-                {category.description && (
-                  <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                    {category.description}
-                  </p>
-                )}
-
-                {/* Stats */}
-                <div className="grid grid-cols-3 gap-2 py-4 border-t border-b border-gray-200 mb-4 text-center">
-                  <div>
-                    <p className="text-2xl font-bold text-blue-600">{category.productCount || 0}</p>
-                    <p className="text-xs text-gray-600">Products</p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-gray-600">{category.order}</p>
-                    <p className="text-xs text-gray-600">Order</p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-green-600">✓</p>
-                    <p className="text-xs text-gray-600">{category.isActive ? 'Active' : 'Off'}</p>
+                  {/* Actions */}
+                  <div className="flex gap-2 mt-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(category)}
+                      style={{ flex: 1, background: 'var(--color-cream)', color: 'var(--color-maroon)', border: 'var(--border-brand)', padding: '0.5rem 0.8rem', borderRadius: '8px', fontWeight: '500', cursor: 'pointer', fontSize: '0.875rem' }}
+                    >
+                      ✏️ Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(category.slug)}
+                      disabled={category.productCount > 0}
+                      style={{
+                        flex: 1,
+                        background: category.productCount > 0 ? 'var(--color-line)' : 'var(--color-cream)',
+                        color: category.productCount > 0 ? 'var(--color-muted)' : 'var(--color-maroon)',
+                        border: 'var(--border-brand)',
+                        padding: '0.5rem 0.8rem',
+                        borderRadius: '8px',
+                        fontWeight: '500',
+                        cursor: category.productCount > 0 ? 'not-allowed' : 'pointer',
+                        fontSize: '0.875rem',
+                      }}
+                      title={category.productCount > 0 ? 'Cannot delete category with products' : 'Delete category'}
+                    >
+                      🗑️ Delete
+                    </button>
                   </div>
                 </div>
-
-                {/* Actions */}
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleEdit(category)}
-                    className="flex-1 px-3 py-2 bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-lg transition-colors font-semibold text-sm"
-                  >
-                    ✏️ Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(category.slug)}
-                    disabled={category.productCount > 0}
-                    className={`flex-1 px-3 py-2 rounded-lg transition-colors font-semibold text-sm ${
-                      category.productCount > 0
-                        ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                        : 'bg-red-100 text-red-700 hover:bg-red-200'
-                    }`}
-                    title={category.productCount > 0 ? 'Cannot delete category with products' : 'Delete category'}
-                  >
-                    🗑️ Delete
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
     </div>
   )
 }

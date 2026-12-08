@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
-export default function ProductFilter({ 
-  onFilterChange, 
-  categories = ['all', 'jeans', 'jackets'],
-  priceMax = 200 
+export default function ProductFilter({
+  onFilterChange,
+  categories = ['all', 'tshirts', 'hoodies', 'jackets', 'pants', 'accessories'],
+  priceMax = 200
 }) {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [priceRange, setPriceRange] = useState([0, priceMax])
@@ -51,7 +51,7 @@ export default function ProductFilter({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="relative isolate w-full min-w-0 space-y-4">
       {/* Filter Toggle Button (Mobile) */}
       <button
         onClick={() => setShowFilters(!showFilters)}
@@ -64,9 +64,9 @@ export default function ProductFilter({
       </button>
 
       {/* Filters Container */}
-      <div className={`${showFilters ? 'block' : 'hidden'} lg:block space-y-6`}>
+      <div className={`${showFilters ? 'block' : 'hidden'} lg:block space-y-4`}>
         {/* Category Filter */}
-        <div className="sticky top-24 bg-white/5 backdrop-blur-md border border-white/20 rounded-2xl p-6">
+        <div className="relative z-10 isolate overflow-hidden bg-[#fff] border border-[#e4dcd4] p-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xl font-bold text-black">Category</h3>
             <button
@@ -83,8 +83,8 @@ export default function ProductFilter({
                 onClick={() => handleCategoryChange(cat)}
                 className={`w-full text-left px-4 py-2 rounded-lg transition-all capitalize font-medium ${
                   selectedCategory === cat
-                    ? 'bg-black text-white'
-                    : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
+                    ? 'bg-[#7b1e1e] text-white'
+                    : 'bg-[#f6f0ea] text-[#1e1a1a] hover:bg-[#e4dcd4]'
                 }`}
               >
                 {cat === 'all' ? 'All Products' : cat}
@@ -94,7 +94,7 @@ export default function ProductFilter({
         </div>
 
         {/* Price Range Filter */}
-        <div className="bg-white/5 backdrop-blur-md border border-white/20 rounded-2xl p-6">
+        <div className="relative z-10 isolate bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
           <h3 className="text-xl font-bold mb-4 text-black">Price Range</h3>
           <div className="space-y-4">
             <input
@@ -123,7 +123,7 @@ export default function ProductFilter({
         </div>
 
         {/* Sort Filter */}
-        <div className="bg-white/5 backdrop-blur-md border border-white/20 rounded-2xl p-6">
+        <div className="relative z-10 isolate bg-[#fff] border border-[#e4dcd4] p-4">
           <h3 className="text-xl font-bold mb-4 text-black">Sort By</h3>
           <select
             value={sortBy}
@@ -139,7 +139,7 @@ export default function ProductFilter({
         </div>
 
         {/* Filter Stats */}
-        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+        <div className="bg-[#fff] border border-[#e4dcd4] p-5">
           <p className="text-sm text-blue-700">
             <strong>Active Filters:</strong> {selectedCategory !== 'all' && `${selectedCategory}, `}
             ${priceRange[0]} - ${priceRange[1]}

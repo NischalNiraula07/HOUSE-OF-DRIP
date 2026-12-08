@@ -1,9 +1,22 @@
 const express = require('express')
+const mongoose = require('mongoose')
 const Category = require('../models/Category')
 const { verifyToken } = require('../middleware/auth')
 const { sendSuccess, sendError, sendPaginatedSuccess } = require('../utils/responseHandler')
 
 const router = express.Router()
+
+// Default categories for offline mode
+const defaultCategories = [
+  { _id: '1', name: 'T-Shirts', slug: 'tshirts', description: 'Premium t-shirts', icon: '👕', order: 1, isActive: true },
+  { _id: '2', name: 'Hoodies', slug: 'hoodies', description: 'Cozy hoodies', icon: '🧥', order: 2, isActive: true },
+  { _id: '3', name: 'Jackets', slug: 'jackets', description: 'Stylish jackets', icon: '🧥', order: 3, isActive: true },
+  { _id: '4', name: 'Pants', slug: 'pants', description: 'Denim & casual pants', icon: '👖', order: 4, isActive: true },
+  { _id: '5', name: 'Accessories', slug: 'accessories', description: 'Bags, hats, and more', icon: '🎒', order: 5, isActive: true }
+]
+
+// Helper to check if DB is connected
+const isDbConnected = () => mongoose.connection.readyState === 1
 
 /**
  * GET /api/categories/active
@@ -11,10 +24,17 @@ const router = express.Router()
  */
 router.get('/active', async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      return sendSuccess(res, defaultCategories.filter(c => c.isActive), 'Active categories (offline mode)', 200, { offline: true })
+    }
     const categories = await Category.getActiveCategories()
-    sendSuccess(res, categories, 'Active categories retrieved successfully')
+    return sendSuccess(res, categories, 'Active categories retrieved successfully', 200)
   } catch (error) {
-    sendError(res, error.message, 500)
+    console.error('Categories active error:', error)
+    if (!isDbConnected()) {
+      return sendSuccess(res, defaultCategories.filter(c => c.isActive), 'Active categories (fallback)', 200, { offline: true })
+    }
+    return sendError(res, error.message, 500)
   }
 })
 
@@ -47,9 +67,9 @@ router.post('/reorder', verifyToken, async (req, res) => {
     }
 
     const categories = await Category.find().sort({ order: 1 })
-    sendSuccess(res, categories, 'Categories reordered successfully')
+    return sendSuccess(res, categories, 'Categories reordered successfully', 200)
   } catch (error) {
-    sendError(res, error.message, 400)
+    return sendError(res, error.message, 400)
   }
 })
 
@@ -65,6 +85,34 @@ router.post('/reorder', verifyToken, async (req, res) => {
 router.get('/', async (req, res) => {
   try {
     const { search, active, limit = 50, skip = 0 } = req.query
+
+    // Offline mode fallback
+    if (!isDbConnected()) {
+      let offlineCategories = [...defaultCategories]
+
+      if (search) {
+        const searchLower = search.toLowerCase()
+        offlineCategories = offlineCategories.filter(c =>
+          c.name.toLowerCase().includes(searchLower) ||
+          c.slug.toLowerCase().includes(searchLower)
+        )
+      }
+
+      if (active !== undefined) {
+        offlineCategories = offlineCategories.filter(c => c.isActive === (active === 'true'))
+      }
+
+      offlineCategories.sort((a, b) => a.order - b.order)
+
+      const paginated = offlineCategories.slice(parseInt(skip), parseInt(skip) + parseInt(limit))
+      return sendSuccess(res, paginated, 'Categories retrieved (offline mode)', 200, {
+        total: offlineCategories.length,
+        page: parseInt(skip) + 1,
+        pages: Math.ceil(offlineCategories.length / limit),
+        limit: parseInt(limit),
+        offline: true
+      })
+    }
 
     let filter = {}
 
@@ -91,9 +139,18 @@ router.get('/', async (req, res) => {
       category.productCount = await category.getProductCount()
     }
 
-    sendPaginatedSuccess(res, categories, total, parseInt(limit), parseInt(skip), 'Categories retrieved successfully')
+    return sendSuccess(res, categories, 'Categories retrieved successfully', 200, {
+      total,
+      page: parseInt(skip) + 1,
+      pages: Math.ceil(total / limit),
+      limit: parseInt(limit)
+    })
   } catch (error) {
-    sendError(res, error.message, 500)
+    console.error('Categories fetch error:', error)
+    if (!isDbConnected()) {
+      return sendSuccess(res, defaultCategories, 'Categories retrieved (fallback)', 200, { offline: true })
+    }
+    return sendError(res, error.message, 500)
   }
 })
 
@@ -138,12 +195,12 @@ router.post('/', verifyToken, async (req, res) => {
     })
 
     await category.save()
-    sendSuccess(res, category, 'Category created successfully', 201)
+    return sendSuccess(res, category, 'Category created successfully', 201)
   } catch (error) {
     if (error.code === 11000) {
       return sendError(res, 'Category with this name or slug already exists', 409)
     }
-    sendError(res, error.message, 400)
+    return sendError(res, error.message, 400)
   }
 })
 
@@ -153,6 +210,14 @@ router.post('/', verifyToken, async (req, res) => {
  */
 router.get('/:slug', async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      const cat = defaultCategories.find(c => c.slug === req.params.slug.toLowerCase())
+      if (!cat) {
+        return sendError(res, 'Category not found', 404)
+      }
+      return sendSuccess(res, { ...cat, productCount: 0 }, 'Category retrieved (offline mode)', 200, { offline: true })
+    }
+
     const category = await Category.findOne({ slug: req.params.slug.toLowerCase() })
 
     if (!category) {
@@ -160,9 +225,16 @@ router.get('/:slug', async (req, res) => {
     }
 
     category.productCount = await category.getProductCount()
-    sendSuccess(res, category, 'Category retrieved successfully')
+    return sendSuccess(res, category, 'Category retrieved successfully', 200)
   } catch (error) {
-    sendError(res, error.message, 500)
+    console.error('Category fetch error:', error)
+    if (!isDbConnected()) {
+      const cat = defaultCategories.find(c => c.slug === req.params.slug.toLowerCase())
+      if (cat) {
+        return sendSuccess(res, { ...cat, productCount: 0 }, 'Category retrieved (fallback)', 200, { offline: true })
+      }
+    }
+    return sendError(res, error.message, 500)
   }
 })
 
@@ -208,12 +280,12 @@ router.put('/:slug', verifyToken, async (req, res) => {
     }
 
     await category.save()
-    sendSuccess(res, category, 'Category updated successfully')
+    return sendSuccess(res, category, 'Category updated successfully', 200)
   } catch (error) {
     if (error.code === 11000) {
       return sendError(res, 'Category with this name or slug already exists', 409)
     }
-    sendError(res, error.message, 400)
+    return sendError(res, error.message, 400)
   }
 })
 
@@ -244,11 +316,10 @@ router.delete('/:slug', verifyToken, async (req, res) => {
     }
 
     await Category.deleteOne({ _id: category._id })
-    sendSuccess(res, { deletedId: category._id }, 'Category deleted successfully')
+    return sendSuccess(res, { deletedId: category._id }, 'Category deleted successfully', 200)
   } catch (error) {
-    sendError(res, error.message, 400)
+    return sendError(res, error.message, 400)
   }
 })
 
 module.exports = router
-
