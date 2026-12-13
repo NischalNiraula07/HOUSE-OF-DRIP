@@ -91,5 +91,5 @@ productSchema.pre('save', function(next) {
 productSchema.index({ category: 1 });
 productSchema.index({ inStock: 1 });
 
-const Product = mongoose.model('Product', productSchema);
+const Product = mongoose.models.Product || mongoose.model('Product', productSchema);
 export default Product;

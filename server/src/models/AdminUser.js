@@ -7,4 +7,4 @@ const adminUserSchema = new mongoose.Schema({
   role: { type: String, enum: ['owner', 'editor'], default: 'editor' },
 }, { timestamps: true });
 
-export default mongoose.model('AdminUser', adminUserSchema);
+export default mongoose.models.AdminUser || mongoose.model('AdminUser', adminUserSchema);

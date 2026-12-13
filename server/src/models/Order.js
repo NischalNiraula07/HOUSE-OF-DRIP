@@ -9,4 +9,4 @@ const orderSchema = new mongoose.Schema({
   paymentMethod: { type: String, default: 'Online' },
 }, { timestamps: true });
 
-export default mongoose.model('Order', orderSchema);
+export default mongoose.models.Order || mongoose.model('Order', orderSchema);

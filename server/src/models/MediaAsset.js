@@ -9,4 +9,4 @@ const mediaAssetSchema = new mongoose.Schema({
   size: { type: Number, default: 0 },
 }, { timestamps: true });
 
-export default mongoose.model('MediaAsset', mediaAssetSchema);
+export default mongoose.models.MediaAsset || mongoose.model('MediaAsset', mediaAssetSchema);

@@ -65,5 +65,5 @@ siteSettingsSchema.pre('save', function(next) {
   next();
 });
 
-const SiteSettings = mongoose.model('SiteSettings', siteSettingsSchema);
+const SiteSettings = mongoose.models.SiteSettings || mongoose.model('SiteSettings', siteSettingsSchema);
 export default SiteSettings;

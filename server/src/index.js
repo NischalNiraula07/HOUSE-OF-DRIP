@@ -10,6 +10,7 @@ import adminRoutes from './routes/admin.js';
 import commerceRoutes from './routes/commerce.js';
 import mediaRoutes from './routes/media.js';
 import authRoutes from './routes/auth.js';
+import Product from './models/Product.js';
 
 dotenv.config();
 
@@ -85,12 +86,6 @@ const startServer = async () => {
     console.log('Connected to MongoDB');
 
     // Auto-seed products if collection is empty
-    const Product = mongoose.model('Product', new mongoose.Schema({
-      name: String,
-      slug: String,
-      price: Number,
-    }));
-
     const count = await Product.countDocuments({});
     if (count === 0) {
       console.log('Seeding initial products...');

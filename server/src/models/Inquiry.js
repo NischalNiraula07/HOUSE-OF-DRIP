@@ -9,4 +9,4 @@ const inquirySchema = new mongoose.Schema({
   supportNotes: { type: String, default: '' },
 }, { timestamps: true });
 
-export default mongoose.model('Inquiry', inquirySchema);
+export default mongoose.models.Inquiry || mongoose.model('Inquiry', inquirySchema);
