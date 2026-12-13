@@ -83,6 +83,35 @@ const startServer = async () => {
     const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/hod';
     await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 3000 });
     console.log('Connected to MongoDB');
+
+    // Auto-seed products if collection is empty
+    const Product = mongoose.model('Product', new mongoose.Schema({
+      name: String,
+      slug: String,
+      price: Number,
+    }));
+
+    const count = await Product.countDocuments({});
+    if (count === 0) {
+      console.log('Seeding initial products...');
+      await Product.insertMany([
+        { name: 'Raw Selvedge 16 oz', slug: 'raw-selvedge-pants', price: 249.99 },
+        { name: 'Washed Selvedge', slug: 'washed-selvedge-pants', price: 229.99 },
+        { name: 'Black Selvedge', slug: 'black-selvedge-pants', price: 259.99 },
+        { name: 'Slim Selvedge', slug: 'slim-fit-selvedge-pants', price: 269.99 },
+        { name: 'Straight Selvedge', slug: 'straight-fit-selvedge-pants', price: 259.99 },
+        { name: 'Relaxed Selvedge', slug: 'relaxed-fit-selvedge-pants', price: 279.99 },
+        { name: 'Distressed Selvedge', slug: 'distressed-selvedge-pants', price: 289.99 },
+        { name: 'Vintage Wash', slug: 'vintage-wash-pants', price: 269.99 },
+        { name: 'Raw Selvedge 38', slug: 'raw-selvedge-pants-38', price: 249.99 },
+        { name: 'Raw Selvedge 40', slug: 'raw-selvedge-pants-40', price: 249.99 },
+        { name: 'Light Wash Selvedge', slug: 'light-wash-selvedge-pants', price: 259.99 },
+        { name: 'Medium Wash Selvedge', slug: 'medium-wash-selvedge-pants', price: 259.99 },
+      ]);
+      console.log('Initial products seeded');
+    } else {
+      console.log(`Products already present (${count}) - skipping seed`);
+    }
   } catch (error) {
     console.warn('MongoDB connection failed - running in offline mode:', error.message);
   }
