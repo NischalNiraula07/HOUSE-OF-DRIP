@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" fill="none">
+  <rect width="400" height="600" fill="#F6F0EA"/>
+  <!-- Minimalist denim trouser silhouette -->
+  <path d="M200 80 L320 180 L280 500 L120 500 L80 180 Z" fill="#510F10"/>
+  <!-- Waistband -->
+  <rect x="80" y="145" width="240" height="8" fill="#510F10"/>
+  <!-- Belt loops -->
+  <circle cx="100" cy="155" r="6" fill="#510F10"/>
+  <circle cx="200" cy="155" r="6" fill="#510F10"/>
+  <circle cx="300" cy="155" r="6" fill="#510F10"/>
+  <!-- Button -->
+  <circle cx="200" cy="165" r="8" fill="#1E1A1A"/>
+  <!-- Fold lines -->
+  <path d="M120 350 L280 350" stroke="#1E1A1A" stroke-width="2"/>
+  <path d="M120 430 L280 430" stroke="#1E1A1A" stroke-width="2"/>
+  <!-- Hem -->
+  <line x1="80" y1="500" x2="320" y2="500" stroke="#1E1A1A" stroke-width="3"/>
+</svg>

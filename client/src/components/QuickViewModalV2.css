@@ -1,0 +1,12 @@
+.modal-overlay { transition: opacity 220ms var(--ease-out), visibility 220ms var(--ease-out); }
+.modal-content { border-radius: 0; box-shadow: 0 24px 80px rgba(30,26,26,0.28); animation: quick-view-enter 260ms var(--ease-out) both; }
+.modal-close { border-radius: 50%; transition: transform 220ms var(--ease-out), background-color 180ms ease, color 180ms ease; }
+.modal-close:hover { transform: rotate(90deg); }
+.modal-gallery { background: var(--color-cream); }
+.modal-title { font-weight: 400; }
+.modal-size-pill { border-radius: 999px; }
+.modal-size-pill--active { border-radius: 999px; }
+.modal-gallery-main-image { transition: transform 420ms var(--ease-out); }
+.modal-thumbnail { border-radius: 0; }
+@keyframes quick-view-enter { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 767px) { .modal-overlay { align-items: flex-end; padding: 0; } .modal-content { max-height: 92svh; width: 100%; } .modal-gallery { max-height: 46svh; } .modal-info { min-height: 46svh; } }

@@ -1,0 +1,342 @@
+/**
+ * Premium Editorial Hero - Lookbook Design
+ * Reference: vonder.ai editorial aesthetic, luxury fashion lookbooks
+ *
+ * Features:
+ * - Coordinates label with location pin
+ * - Animated horizontal marquee ribbon
+ * - Dual CTA buttons (primary + secondary)
+ * - Staggered entrance animations
+ * - Scroll cue for discovery
+ */
+
+/* =====================
+   Base Styles
+   ===================== */
+.hero-premium {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(135deg, var(--color-drip-maroon) 0%, var(--color-ink) 100%);
+}
+
+/* =====================
+   Background
+   ===================== */
+.hero-premium__background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0.3;
+  background-color: var(--color-drip-maroon);
+}
+
+.hero-premium__texture {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 20%),
+    radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.03) 0%, transparent 15%),
+    linear-gradient(45deg, transparent 49%, rgba(255, 255, 255, 0.02) 50%, transparent 51%);
+  opacity: 0.5;
+}
+
+/* =====================
+   Coordinates Label
+   ===================== */
+.hero-premium__coordinates {
+  position: absolute;
+  top: var(--spacing-8);
+  left: var(--spacing-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xs);
+  color: var(--color-cream);
+  opacity: 0.8;
+  line-height: 1.3;
+  z-index: 3;
+}
+
+.hero-premium__coord-line {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-cream);
+  opacity: 0.6;
+  font-weight: 400;
+}
+
+/* Grid coordinates display */
+.hero-premium__coord-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.hero-premium__coord-item {
+  font-weight: 500;
+  letter-spacing: 0.15em;
+}
+
+.hero-premium__pin {
+  width: 24px;
+  height: 24px;
+  stroke: var(--color-cream);
+  opacity: 0.7;
+  margin-top: 0.25rem;
+}
+
+/* =====================
+   Marquee Ribbon
+   ===================== */
+.hero-premium__marquee {
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: var(--spacing-8);
+  padding: var(--spacing-3) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hero-premium__marquee-track {
+  display: flex;
+  gap: var(--spacing-8);
+  animation: hero-marquee 20s linear infinite;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-cream);
+  opacity: 0.95;
+}
+
+.hero-premium__marquee-item {
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  padding: 0 var(--spacing-4);
+}
+
+.hero-premium__marquee-separator {
+  font-weight: 600;
+  opacity: 0.7;
+  padding: 0 var(--spacing-2);
+}
+
+@keyframes hero-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(-250% - 2 * var(--spacing-8) - 2 * 40px)); }
+}
+
+/* =====================
+   Content
+   ===================== */
+.hero-premium__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--spacing-8);
+  max-width: 800px;
+  gap: var(--spacing-6);
+}
+
+/* =====================
+   Subheading
+   ===================== */
+.hero-premium__subheading {
+  font-family: var(--font-body);
+  font-size: var(--font-size-xl);
+  color: var(--color-cream);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-relaxed);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  max-width: 600px;
+  letter-spacing: 0.05em;
+}
+
+/* =====================
+   CTA Buttons
+   ===================== */
+.hero-premium__cta {
+  display: flex;
+  flex-direction: row;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-4);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hero-premium__button {
+  transition: all 0.3s var(--ease-out);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-premium__button--primary {
+  background-color: var(--color-white);
+  color: var(--color-drip-maroon);
+  border: 2px solid var(--color-white);
+}
+
+.hero-premium__button--primary:hover {
+  background-color: var(--color-drip-maroon);
+  color: var(--color-white);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(81, 15, 16, 0.3);
+}
+
+.hero-premium__button--secondary {
+  background: transparent;
+  color: var(--color-white);
+  border: 2px solid var(--color-white);
+}
+
+.hero-premium__button--secondary:hover {
+  background: var(--color-white);
+  color: var(--color-drip-maroon);
+  transform: translateY(-2px);
+}
+
+.btn__text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.btn__badge {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--color-drip-maroon);
+  color: var(--color-white);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+}
+
+.hero-premium__button--primary:hover .btn__badge,
+.hero-premium__button--secondary:hover .btn__badge {
+  opacity: 1;
+}
+
+/* =====================
+   Scroll Cue
+   ===================== */
+.hero-premium__scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+  background: none;
+  border: none;
+  color: var(--color-cream);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+  cursor: pointer;
+  padding: var(--spacing-2);
+  margin-top: var(--spacing-8);
+}
+
+.hero-premium__scroll-cue:hover {
+  opacity: 0.9;
+}
+
+.hero-premium__scroll-text {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.hero-premium__scroll-icon {
+  width: 20px;
+  height: 20px;
+  stroke: var(--color-cream);
+  opacity: 0.8;
+}
+
+/* =====================
+   Visibility Animations
+   ===================== */
+.hero-premium--visible {
+  .hero-premium__subheading {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.3s;
+  }
+
+  .hero-premium__cta {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.45s;
+  }
+
+  .hero-premium__scroll-cue {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.6s;
+  }
+}
+
+/* =====================
+   Responsive Adjustments
+   ===================== */
+@media (max-width: 767px) {
+  .hero-premium {
+    min-height: 550px;
+  }
+
+  .hero-premium__coordinates {
+    top: var(--spacing-4);
+    left: var(--spacing-4);
+    font-size: 0.65rem;
+  }
+
+  .hero-premium__subheading {
+    font-size: var(--font-size-lg);
+  }
+
+  .hero-premium__marquee-item {
+    font-size: var(--font-size-base);
+  }
+
+  .hero-premium__cta {
+    flex-direction: column;
+    gap: var(--spacing-3);
+  }
+
+  .hero-premium__scroll-cue {
+    margin-top: var(--spacing-6);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-premium__content {
+    padding: var(--spacing-4);
+  }
+
+  .hero-premium__subheading {
+    max-width: 90vw;
+  }
+}

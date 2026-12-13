@@ -1,0 +1,423 @@
+.sidenav-island-wrapper { top: 88px; margin: 0; padding-top: 18px; border-top: 1px solid rgba(30,26,26,0.12); background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); }
+.sidenav-island { border-radius: 999px; }
+.sidenav-island__dropdown { top: calc(100% + 10px); }
+@media (max-width: 767px) { .sidenav-island-wrapper { top: 68px; padding: 10px 16px 8px; } .sidenav-island { max-width: calc(100vw - 32px); } .sidenav-pill { padding: 8px 10px; font-size: 11px; } }
+
+.collection-island {
+  position: fixed;
+  z-index: 120;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 82px;
+  transition: width 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.collection-island__cap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 82px;
+  min-height: 398px;
+  padding: 8px;
+  border: 1px solid rgba(81, 15, 16, 0.14);
+  border-radius: 41px;
+  background: rgba(246, 240, 234, 0.94);
+  box-shadow: 0 18px 48px rgba(30, 26, 26, 0.14);
+  backdrop-filter: blur(16px);
+}
+
+.collection-island__brand {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-drip-maroon);
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: -0.04em;
+  border: 0;
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+}
+
+.collection-island__brand:hover {
+  transform: scale(1.04);
+  box-shadow: 0 8px 20px rgba(81, 15, 16, 0.18);
+}
+
+.collection-island__brand:focus-visible {
+  outline: 2px solid var(--color-drip-maroon);
+  outline-offset: 4px;
+}
+
+.collection-island__tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.collection-island__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 54px;
+  border: 0;
+  border-radius: 27px;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms ease, transform 220ms ease;
+}
+
+.collection-island__tab:hover {
+  background: var(--color-white);
+  transform: translateX(2px);
+}
+
+.collection-island__tab.is-active,
+.collection-island__tab.is-selected {
+  background: var(--color-drip-maroon);
+  color: var(--color-white);
+}
+
+.collection-island__icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+}
+
+.collection-island__icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.collection-island__icon svg rect {
+  fill: none;
+}
+
+.collection-island__tab-label {
+  position: absolute;
+  left: 72px;
+  width: 72px;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.collection-island__tab:hover .collection-island__tab-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.collection-island__selected-dot {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--color-white);
+  border-radius: 50%;
+  background: var(--color-sepia);
+}
+
+.collection-island__count {
+  display: flex;
+  height: 48px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-sepia);
+}
+
+.collection-island__count span {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.collection-island__count small {
+  margin-top: 3px;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+}
+
+.collection-island__reset {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-drip-maroon);
+  color: var(--color-white);
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.collection-island__reset:hover { transform: rotate(90deg); }
+.collection-island__reset svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+.collection-island__panel {
+  position: absolute;
+  left: 94px;
+  top: 0;
+  width: 290px;
+  min-height: 398px;
+  padding: 18px;
+  border: 1px solid rgba(81, 15, 16, 0.12);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 20px 60px rgba(30, 26, 26, 0.18);
+  backdrop-filter: blur(18px);
+  animation: island-panel-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes island-panel-enter {
+  from { opacity: 0; transform: translateX(-12px) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.collection-island__panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(30, 26, 26, 0.12);
+}
+
+.collection-island__panel-head p {
+  margin: 0 0 3px;
+  color: var(--color-sepia);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.collection-island__panel-head h2 {
+  margin: 0;
+  color: var(--color-drip-maroon);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.collection-island__panel-head button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(30, 26, 26, 0.14);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.collection-island__panel-head button:hover { background: var(--color-drip-maroon); color: var(--color-white); transform: rotate(90deg); }
+
+.collection-island__options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.collection-island__options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.collection-island__options button small {
+  color: var(--color-sepia);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.collection-island__options button:hover,
+.collection-island__options button.is-active { background: var(--color-drip-maroon); color: var(--color-white); }
+.collection-island__options button.is-active small { color: var(--color-cream); }
+
+.collection-island__swatches {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.collection-island__swatches button {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid rgba(30, 26, 26, 0.12);
+  border-radius: 14px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  cursor: pointer;
+  font-size: 10px;
+  text-align: left;
+  transition: border 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.collection-island__swatches button.is-active,
+.collection-island__swatches button:hover { border-color: var(--color-drip-maroon); background: var(--color-cream); }
+
+.collection-island__swatch {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border: 1px solid rgba(30, 26, 26, 0.16);
+  border-radius: 50%;
+  background: var(--color-cream);
+}
+.collection-island__swatch--indigo { background: #20243a; }
+.collection-island__swatch--black { background: var(--color-ink); }
+.collection-island__swatch--dark-blue { background: #313957; }
+.collection-island__swatch--light-wash { background: #b6bdc7; }
+.collection-island__swatch--medium-wash { background: #747d91; }
+
+.collection-island__sizes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.collection-island__sizes button {
+  height: 48px;
+  border: 1px solid rgba(30, 26, 26, 0.14);
+  border-radius: 14px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 180ms ease, color 180ms ease, border 180ms ease;
+}
+
+.collection-island__sizes button:hover,
+.collection-island__sizes button.is-active { border-color: var(--color-drip-maroon); background: var(--color-drip-maroon); color: var(--color-white); }
+
+.collection-island__panel-clear {
+  width: 100%;
+  height: 42px;
+  margin-top: 14px;
+  border: 1px solid var(--color-drip-maroon);
+  border-radius: 21px;
+  background: transparent;
+  color: var(--color-drip-maroon);
+  cursor: pointer;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 767px) {
+  .collection-island {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    transform: none;
+  }
+
+  .collection-island__cap {
+    width: 100%;
+    min-height: 68px;
+    height: 68px;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 6px;
+    border-radius: 34px;
+  }
+
+  .collection-island__brand { width: 56px; height: 56px; flex-basis: 56px; font-size: 17px; }
+  .collection-island__tabs { flex: 1; flex-direction: row; justify-content: center; }
+  .collection-island__tab { width: 52px; height: 52px; }
+  .collection-island__tab:hover { transform: none; }
+  .collection-island__tab-label { display: none; }
+  .collection-island__count { width: 50px; }
+  .collection-island__reset { width: 56px; height: 56px; flex: 0 0 56px; }
+
+  .collection-island__panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 78px;
+    top: auto;
+    width: 100%;
+    max-height: calc(100svh - 170px);
+    min-height: 0;
+    overflow-y: auto;
+    border-radius: 24px;
+  }
+}
+
+@media (max-width: 360px) {
+  .collection-island {
+    left: 8px;
+    right: 8px;
+  }
+
+  .collection-island__brand {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+
+  .collection-island__tab {
+    width: 48px;
+    height: 48px;
+  }
+
+  .collection-island__count {
+    width: 44px;
+  }
+
+  .collection-island__reset {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-island,
+  .collection-island__panel,
+  .collection-island__tab,
+  .collection-island__reset,
+  .collection-island__panel-head button { transition: none; animation: none; }
+}

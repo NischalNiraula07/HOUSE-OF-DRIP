@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <rect width="800" height="1000" fill="#F6F0EA"/>
+  <rect x="40" y="40" width="720" height="920" fill="none" stroke="#67573B" stroke-width="2" opacity="0.28"/>
+
+  <g transform="translate(400 500)">
+    <path d="M-196-294 C-196-316-178-334-156-334 H156 C178-334 196-316 196-294 L166-120 L142 326 C140 350 120 370 96 370 H20 C0 370-14 356-16 336 L-40 70 L-64 336 C-66 356-80 370-100 370 H-176 C-200 370-220 350-222 326 L-246-120 Z" fill="#510F10"/>
+
+    <path d="M-196-294 C-196-316-178-334-156-334 H156 C178-334 196-316 196-294 L196-244 H-196 Z" fill="#510F10" stroke="#1E1A1A" stroke-width="4"/>
+    <path d="M-196-244 H196" stroke="#67573B" stroke-width="3" opacity="0.7"/>
+
+    <path d="M-40 70 L-16 336 C-14 356 0 370 20 370" fill="none" stroke="#1E1A1A" stroke-width="5" opacity="0.55"/>
+    <path d="M-64 336 C-66 356-80 370-100 370" fill="none" stroke="#67573B" stroke-width="3" opacity="0.7"/>
+
+    <path d="M-40 70 C-38 20-42-60-52-112" fill="none" stroke="#1E1A1A" stroke-width="4" opacity="0.5"/>
+    <path d="M40 70 C38 20 42-60 52-112" fill="none" stroke="#1E1A1A" stroke-width="4" opacity="0.5"/>
+
+    <path d="M-140-240 V-334" stroke="#67573B" stroke-width="10"/>
+    <path d="M140-240 V-334" stroke="#67573B" stroke-width="10"/>
+
+    <rect x="-12" y="-322" width="24" height="18" rx="9" fill="#67573B" stroke="#1E1A1A" stroke-width="3"/>
+
+    <path d="M-176 326 H-222 M176 326 H222" stroke="#1E1A1A" stroke-width="5"/>
+    <path d="M-176 348 H-222 M176 348 H222" stroke="#67573B" stroke-width="3" opacity="0.8"/>
+
+    <g stroke="#67573B" stroke-width="2" opacity="0.22">
+      <path d="M-100-210 L-92 210"/><path d="M-72-210 L-68 210"/><path d="M-44-210 L-42 210"/><path d="M-16-210 L-14 210"/><path d="M12-210 L14 210"/><path d="M40-210 L42 210"/><path d="M68-210 L72 210"/><path d="M96-210 L100 210"/><path d="M124-210 L128 210"/>
+    </g>
+  </g>
+
+  <g fill="#67573B" font-family="Poppins, sans-serif" font-size="20" letter-spacing="5">
+    <text x="400" y="940" text-anchor="middle">HOUSE OF DRIP · PLACEHOLDER</text>
+  </g>
+</svg>

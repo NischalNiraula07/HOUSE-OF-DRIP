@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+<rect width="600" height="600" fill="#F6F0EA"/>
+<defs>
+  <pattern x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+    <rect x="0" y="0" width="40" height="40" fill="none"/>
+    <path d="M0 20 L40 20" stroke="#510F10" stroke-width="2"/>
+    <path d="M5 20 L5 25" fill="#510F10"/>
+    <path d="M35 20 L35 25" fill="#510F10"/>
+  </pattern>
+</defs>
+<rect x="0" y="150" width="600" height="300" fill="url(#pattern)"/>
+<circle cx="300" cy="300" r="80" fill="#510F10" fill-opacity="0.1"/>
+<path d="M270 300 L330 300" fill="none" stroke="#510F10" stroke-width="6"/>
+<path d="M275 295 L275 305 M325 295 L325 305" fill="#510F10"/>
+<text x="300" y="550" font-family="Bodoni Moda, serif" font-size="20" fill="#1E1A1A" text-anchor="middle">Red Line Selvedge</text>
+</svg>

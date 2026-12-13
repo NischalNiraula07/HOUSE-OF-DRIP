@@ -1,0 +1,45 @@
+/**
+ * Main App Styles
+ */
+
+:root {
+  --sidebar-width: 260px; /* fixed CONTROL ROOM sidebar width at >=1024px */
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-cream);
+}
+
+.main {
+  flex: 1;
+  margin-top: 76px; /* Height of fixed header */
+  margin-left: 0; /* Default: no sidebar offset */
+}
+
+.app--overlay-header .main {
+  margin-top: 0;
+}
+
+/* Ensure smooth scrolling for hash links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ---------- Sidebar offset for CONTROL ROOM ----------
+ * When .app--sidebar class is added to .app (e.g., in the CMS),
+ * the main content and footer are offset by the sidebar width
+ * so the brand mark and bottom-left text stay clear.
+ * On mobile/tablet the offset stays at 0.
+ */
+@media (min-width: 1024px) {
+  .app--sidebar .main {
+    margin-left: var(--sidebar-width);
+  }
+
+  .app--sidebar .footer {
+    margin-left: var(--sidebar-width);
+  }
+}

@@ -1,0 +1,52 @@
+/**
+ * Section Component Styles
+ * Reusable section wrapper with consistent padding and background variants
+ */
+
+.section {
+  width: 100%;
+  padding: var(--spacing-12) var(--spacing-4);
+}
+
+.section--white {
+  background-color: var(--color-white);
+  color: var(--color-text);
+}
+
+.section--cream {
+  background-color: var(--color-cream);
+  color: var(--color-text);
+}
+
+.section--primary {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.section--inverse {
+  background-color: var(--color-text);
+  color: var(--color-white);
+}
+
+.section__heading {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-4xl);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  margin-bottom: var(--spacing-10);
+  color: inherit;
+}
+
+/* Responsive padding adjustments */
+@media (max-width: 767px) {
+  .section {
+    padding: var(--spacing-8) var(--spacing-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding: var(--spacing-12) var(--spacing-8);
+  }
+}

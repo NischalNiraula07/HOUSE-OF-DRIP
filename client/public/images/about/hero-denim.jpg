@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+<rect width="1200" height="600" fill="#F6F0EA"/>
+<rect x="0" y="0" width="1200" height="600" fill="#510F10" fill-opacity="0.1"/>
+<path d="M200 400 L400 300 L600 400 L800 250 L1000 400" fill="none" stroke="#510F10" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600" y="550" font-family="Bodoni Moda, serif" font-size="48" fill="#510F10" text-anchor="middle" font-weight="700">House of Drip</text>
+<text x="600" y="590" font-family="Poppins, sans-serif" font-size="18" fill="#510F10" text-anchor="middle">Raw Nepalese Selvedge Denim</text>
+</svg>

@@ -1,0 +1,200 @@
+/**
+ * Product Detail Page Styles
+ * Brand-compliant: only brand tokens
+ */
+
+.product-detail__loading,
+.product-detail__not-found {
+  text-align: center;
+  padding: var(--spacing-10) 0;
+}
+
+.product-detail__loading {
+  font-size: var(--font-size-lg);
+}
+
+.product-detail__not-found h3 {
+  font-family: var(--font-display);
+  font-size: var(--font-size-3xl);
+  margin-bottom: var(--spacing-4);
+}
+
+/* Main Container */
+.product-detail__container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-8);
+}
+
+@media (min-width: 768px) {
+  .product-detail__container {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Gallery */
+.product-detail__gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.product-detail__main-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+.product-detail__thumbnails {
+  display: flex;
+  gap: var(--spacing-3);
+  overflow-x: auto;
+  padding-bottom: var(--spacing-2);
+}
+
+.product-detail__thumbnail {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.product-detail__thumbnail.active {
+  border-color: var(--color-primary);
+}
+
+.product-detail__thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Info */
+.product-detail__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.product-detail__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+}
+
+.product-detail__price {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.product-detail__price-regular,
+.product-detail__price-sale {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-2xl);
+}
+
+.product-detail__price-original {
+  color: var(--color-ink);
+  text-decoration: line-through;
+  font-size: var(--font-size-lg);
+}
+
+.product-detail__price-sale {
+  color: var(--color-primary);
+}
+
+.product-detail__description {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text);
+}
+
+.product-detail__specs {
+  font-family: var(--font-label);
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+/* Options */
+.product-detail__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-4);
+}
+
+.product-detail__option-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.product-detail__label {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.product-detail__size-select {
+  padding: var(--spacing-2) var(--spacing-4);
+  font-size: var(--font-size-lg);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+.product-detail__size-select:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.product-detail__color-value {
+  font-family: var(--font-body);
+  font-size: var(--font-size-lg);
+  color: var(--color-text);
+}
+
+/* Actions */
+.product-detail__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-top: auto;
+}
+
+@media (min-width: 480px) {
+  .product-detail__actions {
+    flex-direction: row;
+    gap: var(--spacing-6);
+  }
+}
+
+.product-detail__back-link {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.product-detail__back-link:hover {
+  text-decoration: underline;
+}

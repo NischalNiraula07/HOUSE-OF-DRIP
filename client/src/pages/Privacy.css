@@ -1,0 +1,74 @@
+/* Privacy Policy Page Styles */
+
+.page--privacy {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: clamp(72px, 8vw, 120px) clamp(20px, 5vw, 48px);
+}
+
+.privacy__header {
+  margin-bottom: 48px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid rgba(30, 26, 26, 0.16);
+}
+
+.privacy__header > p {
+  margin-bottom: 14px;
+  color: var(--color-sepia);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.privacy__header .page__title {
+  margin: 0 0 14px;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(52px, 8vw, 82px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.privacy__header span {
+  color: var(--color-sepia);
+  font-size: 11px;
+}
+
+.page--privacy h2 {
+  margin: 38px 0 12px;
+  color: var(--color-drip-maroon);
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.page--privacy p,
+.page--privacy ul {
+  color: var(--color-ink);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.page--privacy ul {
+  padding-left: 20px;
+}
+
+.page--privacy li {
+  margin-bottom: 8px;
+}
+
+.page--privacy a {
+  color: var(--color-drip-maroon);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .page--privacy {
+    padding: 72px 20px 56px;
+  }
+
+  .privacy__header {
+    margin-bottom: 34px;
+  }
+}

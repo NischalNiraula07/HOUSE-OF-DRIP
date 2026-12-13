@@ -1,0 +1,20 @@
+/**
+ * Main CSS Reset & Utilities
+ * Imports all component styles
+ */
+
+/* Google Fonts: Bodoni Moda (display) and Poppins (body) */
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;700&family=Poppins:wght@300;400;500;700&display=swap');
+
+@import './theme.css';
+
+/* Component imports */
+@import '../components/Footer.css';
+@import '../components/Button.css';
+@import '../components/Section.css';
+@import '../pages/ProductDetail.css';
+@import '../pages/About.css';
+@import '../pages/Privacy.css';
+@import '../pages/Terms.css';
+
+/* Utility classes from theme.css are available throughout */
