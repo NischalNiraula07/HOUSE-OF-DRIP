@@ -6,6 +6,7 @@ import ProductCard from '../components/ProductCard';
 import QuickViewModal from '../components/QuickViewModal';
 import SideNav from '../components/SideNav';
 import { fetchWithTimeout } from '../utils/api';
+import { placeholderProducts } from '../data/placeholderProducts';
 import './CollectionsV2.css';
 
 /**
@@ -46,8 +47,10 @@ const Collections = () => {
       setProducts(data.products || []);
     } catch (error) {
       console.error('Error fetching products:', error);
-      setLoadError(error.name === 'AbortError' ? 'The collection request timed out.' : 'The collection could not be loaded.');
-      setProducts([]);
+      // Fall back to local placeholder products when API is unavailable
+      // (e.g., Netlify deployment without backend, or fetch returns HTML fallback)
+      setProducts(placeholderProducts);
+      setLoadError('');
     } finally {
       setLoading(false);
     }

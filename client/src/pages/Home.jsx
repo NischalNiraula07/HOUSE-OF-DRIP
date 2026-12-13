@@ -5,6 +5,7 @@ import Hero from '../components/Hero';
 import ProductCard from '../components/ProductCard';
 import QuickViewModal from '../components/QuickViewModal';
 import { fetchWithTimeout } from '../utils/api';
+import { placeholderProducts } from '../data/placeholderProducts';
 import './Home.css';
 
 const Home = () => {
@@ -20,7 +21,7 @@ const Home = () => {
         if (active && data?.products) setFeaturedProducts(data.products.slice(0, 4));
       })
       .catch(() => {
-        if (active) setFeaturedProducts([]);
+        if (active) setFeaturedProducts(placeholderProducts.slice(0, 4));
       });
 
     return () => {
