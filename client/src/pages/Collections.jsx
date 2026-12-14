@@ -85,8 +85,19 @@ const Collections = () => {
       </Helmet>
 
       <div className="collections-page">
-        {/* Dynamic Island SideNav */}
-        <SideNav resultCount={products.length} />
+        {/* Mobile filter bar - single row below header on mobile */}
+        {typeof window !== 'undefined' && window.innerWidth < 1024 && (
+          <div className="collections-mobile-filter-bar" aria-label="Mobile collection filters">
+            <div className="collections-mobile-filter-bar__brand">HOD</div>
+            <div className="collections-mobile-filter-bar__count" aria-live="polite">
+              <span>{String(products.length).padStart(2, '0')}</span>
+              <small>PIECES</small>
+            </div>
+          </div>
+        )}
+
+        {/* Dynamic Island SideNav - hidden on mobile, visible on desktop */}
+        {!typeof window !== 'undefined' || window.innerWidth >= 1024 && <SideNav resultCount={products.length} />}
 
         <Section bgVariant="white">
           {/* Hero Section */}

@@ -291,3 +291,39 @@
     animation: none;
   }
 }
+
+/* Mobile filter bar - single row below hero on screens < 1024px */
+@media (max-width: 1023px) {
+  .collections-mobile-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--color-cream);
+    border-top: 1px solid rgba(30, 26, 26, 0.12);
+    border-bottom: 1px solid rgba(30, 26, 26, 0.12);
+    margin-top: 16px;
+  }
+
+  .collections-mobile-filter-bar__brand {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-drip-maroon);
+    letter-spacing: -0.04em;
+  }
+
+  .collections-mobile-filter-bar__count {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-ink);
+  }
+
+  .collections-mobile-filter-bar__count small {
+    font-size: 7px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-sepia);
+  }
+}
