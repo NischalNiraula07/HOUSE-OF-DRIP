@@ -228,7 +228,7 @@ const Header = () => {
       {isMenuOpen && <button className="header__menu-backdrop" onClick={closeMenu} aria-label="Close menu" />}
 
       {/* Mobile Navigation Menu */}
-      <aside id="mobile-navigation" className={`header__mobile-menu ${isMenuOpen ? 'header__mobile-menu--open' : ''}`} aria-hidden={!isMenuOpen}>
+      <aside id="mobile-navigation" className={`header__mobile-menu ${isMenuOpen ? 'header__mobile-menu--open' : ''}`} aria-hidden={!isMenuOpen} inert={isMenuOpen ? undefined : ''}>
         <nav className="header__mobile-nav" aria-label="Mobile navigation">
           <ul className="header__mobile-nav-list">
             <li><Link to="/" onClick={closeMenu} className={`header__mobile-nav-link ${isActive('/') ? 'active' : ''}`} aria-current={isActive('/') ? 'page' : undefined}><span>01</span>Home</Link></li>

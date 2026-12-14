@@ -16,12 +16,18 @@ const Home = () => {
     let active = true;
 
     fetchWithTimeout('/api/products?limit=4&sortBy=createdAt&sortOrder=desc')
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => {
+      .then(response => {
+        if (!response.ok) return null;
+        return response.json();
+      })
+      .then(data => {
         if (active && data?.products) setFeaturedProducts(data.products.slice(0, 4));
       })
-      .catch(() => {
-        if (active) setFeaturedProducts(placeholderProducts.slice(0, 4));
+      .catch(error => {
+        if (active) {
+          console.error('Error fetching products:', error);
+          setFeaturedProducts(placeholderProducts.slice(0, 4));
+        }
       });
 
     return () => {
